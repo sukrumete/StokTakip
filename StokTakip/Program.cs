@@ -40,3 +40,6 @@ foreach (Urun urun in urunler)
 {
     Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
 }
+
+var toplamStok = urunler.Sum(urun => urun.StokAdedi);
+Console.WriteLine("Toplam Stok: " + toplamStok);
