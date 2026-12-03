@@ -24,6 +24,18 @@ peynir.Fiyat = 50.5m;
 peynir.StokAdedi = 50;
 urunler.Add(peynir);
 
+var pahaliUrunler = urunler.Where(urun => urun.Fiyat > 20);
+foreach (Urun urun in pahaliUrunler)
+{
+    Console.WriteLine("Pahalı Ürün: " + urun.Ad + " - " + urun.Fiyat);
+}
+
+var pahalidenUcuza = urunler.OrderByDescending(urun => urun.Fiyat);
+foreach (Urun urun in pahalidenUcuza)
+{
+    Console.WriteLine("Pahalıdan Ucuz: " + urun.Ad + " - " + urun.Fiyat);
+}
+
 foreach (Urun urun in urunler)
 {
     Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
