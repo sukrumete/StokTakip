@@ -41,5 +41,27 @@ foreach (Urun urun in urunler)
     Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
 }
 
+var azStokluUrunler = urunler.Where(urun => urun.StokAdedi < 100);
+foreach (Urun urun in azStokluUrunler)
+{
+    Console.WriteLine("Az Stoklu Ürünler : " + urun.Ad + " - " + urun.StokAdedi);
+}
+
+var bulunanUrunler = urunler.Where(urun => urun.Ad == "Peynir");
+foreach (Urun urun in bulunanUrunler)
+{
+    Console.WriteLine("Bulunan Ürünler :  " + urun.Ad + " - " + urun.Fiyat);
+}
+
+var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == "Peynir");
+if (bulunanUrun != null)
+{
+    Console.WriteLine("Bulundu :  " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
+}
+else
+{
+    Console.WriteLine("Bulunamadı");
+}
+
 var toplamStok = urunler.Sum(urun => urun.StokAdedi);
 Console.WriteLine("Toplam Stok: " + toplamStok);
