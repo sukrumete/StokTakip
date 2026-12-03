@@ -24,6 +24,13 @@ peynir.Fiyat = 50.5m;
 peynir.StokAdedi = 50;
 urunler.Add(peynir);
 
+Urun yogurt = new Urun();
+yogurt.Ad = "Yoğurt";
+yogurt.Marka = "Sütko";
+yogurt.Fiyat = 30.5m;
+yogurt.StokAdedi = 150;
+urunler.Add(yogurt);
+
 var pahaliUrunler = urunler.Where(urun => urun.Fiyat > 20);
 foreach (Urun urun in pahaliUrunler)
 {
@@ -65,3 +72,6 @@ else
 
 var toplamStok = urunler.Sum(urun => urun.StokAdedi);
 Console.WriteLine("Toplam Stok: " + toplamStok);
+
+var markaGrupları = urunler.GroupBy(urun => urun.Marka);
+Console.WriteLine("Grup sayısı: " + markaGrupları.Count());
