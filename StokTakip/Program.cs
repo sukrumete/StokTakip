@@ -45,7 +45,7 @@ while (secim != "3")
         }
     }
 
-    if (secim == "2")
+    else if (secim == "2")
     {
         Console.WriteLine("Aranacak Ürün Adı:");
         string aranacakUrun = Console.ReadLine();
@@ -60,6 +60,15 @@ while (secim != "3")
         }
 
     }
+    else if (secim == "3")
+    {
+        Console.WriteLine("Çıkış yapılıyor...");
+    }
+    else
+    {
+        Console.WriteLine("Geçersiz seçim"); 
+    }
+
 }
 
 
