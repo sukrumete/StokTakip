@@ -31,55 +31,78 @@ yogurt.Fiyat = 30.5m;
 yogurt.StokAdedi = 150;
 urunler.Add(yogurt);
 
-var pahaliUrunler = urunler.Where(urun => urun.Fiyat > 20);
-foreach (Urun urun in pahaliUrunler)
+Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Çıkış");
+string secim = Console.ReadLine();
+Console.WriteLine("Seçiminiz: " + secim);
+if (secim == "1")
 {
-    Console.WriteLine("Pahalı Ürün: " + urun.Ad + " - " + urun.Fiyat);
-}
-
-var pahalidenUcuza = urunler.OrderByDescending(urun => urun.Fiyat);
-foreach (Urun urun in pahalidenUcuza)
-{
-    Console.WriteLine("Pahalıdan Ucuz: " + urun.Ad + " - " + urun.Fiyat);
-}
-
-foreach (Urun urun in urunler)
-{
-    Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
-}
-
-var azStokluUrunler = urunler.Where(urun => urun.StokAdedi < 100);
-foreach (Urun urun in azStokluUrunler)
-{
-    Console.WriteLine("Az Stoklu Ürünler : " + urun.Ad + " - " + urun.StokAdedi);
-}
-
-var bulunanUrunler = urunler.Where(urun => urun.Ad == "Peynir");
-foreach (Urun urun in bulunanUrunler)
-{
-    Console.WriteLine("Bulunan Ürünler :  " + urun.Ad + " - " + urun.Fiyat);
-}
-
-var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == "Peynir");
-if (bulunanUrun != null)
-{
-    Console.WriteLine("Bulundu :  " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
-}
-else
-{
-    Console.WriteLine("Bulunamadı");
-}
-
-var toplamStok = urunler.Sum(urun => urun.StokAdedi);
-Console.WriteLine("Toplam Stok: " + toplamStok);
-
-var markaGrupları = urunler.GroupBy(urun => urun.Marka);
-Console.WriteLine("Grup sayısı: " + markaGrupları.Count());
-foreach (var grup in markaGrupları)
-{
-    Console.WriteLine("Marka Adı: " + grup.Key);
-    foreach (Urun urun in grup)
+    foreach (Urun urun in urunler)
     {
-        Console.WriteLine(" - " + urun.Ad);
+        Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
     }
 }
+
+if (secim == "2")
+{
+    Console.WriteLine("Aranacak Ürün Adı:");
+    string aranacakUrun = Console.ReadLine();
+    var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == aranacakUrun);
+    if (bulunanUrun != null)
+    {
+        Console.WriteLine("Bulundu: " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
+    }
+    else
+    {
+        Console.WriteLine("Bulunamadı"); 
+    }
+
+}
+
+//var pahaliUrunler = urunler.Where(urun => urun.Fiyat > 20);
+//foreach (Urun urun in pahaliUrunler)
+//{
+//    Console.WriteLine("Pahalı Ürün: " + urun.Ad + " - " + urun.Fiyat);
+//}
+
+//var pahalidenUcuza = urunler.OrderByDescending(urun => urun.Fiyat);
+//foreach (Urun urun in pahalidenUcuza)
+//{
+//    Console.WriteLine("Pahalıdan Ucuz: " + urun.Ad + " - " + urun.Fiyat);
+//}
+
+
+//var azStokluUrunler = urunler.Where(urun => urun.StokAdedi < 100);
+//foreach (Urun urun in azStokluUrunler)
+//{
+//    Console.WriteLine("Az Stoklu Ürünler : " + urun.Ad + " - " + urun.StokAdedi);
+//}
+
+//var bulunanUrunler = urunler.Where(urun => urun.Ad == "Peynir");
+//foreach (Urun urun in bulunanUrunler)
+//{
+//    Console.WriteLine("Bulunan Ürünler :  " + urun.Ad + " - " + urun.Fiyat);
+//}
+
+//var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == "Peynir");
+//if (bulunanUrun != null)
+//{
+//    Console.WriteLine("Bulundu :  " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
+//}
+//else
+//{
+//    Console.WriteLine("Bulunamadı");
+//}
+
+//var toplamStok = urunler.Sum(urun => urun.StokAdedi);
+//Console.WriteLine("Toplam Stok: " + toplamStok);
+
+//var markaGrupları = urunler.GroupBy(urun => urun.Marka);
+//Console.WriteLine("Grup sayısı: " + markaGrupları.Count());
+//foreach (var grup in markaGrupları)
+//{
+//    Console.WriteLine("Marka Adı: " + grup.Key);
+//    foreach (Urun urun in grup)
+//    {
+//        Console.WriteLine(" - " + urun.Ad);
+//    }
+//}
