@@ -31,32 +31,37 @@ yogurt.Fiyat = 30.5m;
 yogurt.StokAdedi = 150;
 urunler.Add(yogurt);
 
-Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Çıkış");
-string secim = Console.ReadLine();
-Console.WriteLine("Seçiminiz: " + secim);
-if (secim == "1")
+
+string secim = "";
+while (secim != "3")
 {
-    foreach (Urun urun in urunler)
+    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Çıkış");
+    secim = Console.ReadLine();
+    if (secim == "1")
     {
-        Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
+        foreach (Urun urun in urunler)
+        {
+            Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
+        }
+    }
+
+    if (secim == "2")
+    {
+        Console.WriteLine("Aranacak Ürün Adı:");
+        string aranacakUrun = Console.ReadLine();
+        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == aranacakUrun);
+        if (bulunanUrun != null)
+        {
+            Console.WriteLine("Bulundu: " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
+        }
+        else
+        {
+            Console.WriteLine("Bulunamadı");
+        }
+
     }
 }
 
-if (secim == "2")
-{
-    Console.WriteLine("Aranacak Ürün Adı:");
-    string aranacakUrun = Console.ReadLine();
-    var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == aranacakUrun);
-    if (bulunanUrun != null)
-    {
-        Console.WriteLine("Bulundu: " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
-    }
-    else
-    {
-        Console.WriteLine("Bulunamadı"); 
-    }
-
-}
 
 //var pahaliUrunler = urunler.Where(urun => urun.Fiyat > 20);
 //foreach (Urun urun in pahaliUrunler)
