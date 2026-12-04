@@ -75,3 +75,11 @@ Console.WriteLine("Toplam Stok: " + toplamStok);
 
 var markaGrupları = urunler.GroupBy(urun => urun.Marka);
 Console.WriteLine("Grup sayısı: " + markaGrupları.Count());
+foreach (var grup in markaGrupları)
+{
+    Console.WriteLine("Marka Adı: " + grup.Key);
+    foreach (Urun urun in grup)
+    {
+        Console.WriteLine(" - " + urun.Ad);
+    }
+}
