@@ -33,15 +33,15 @@ urunler.Add(yogurt);
 
 
 string secim = "";
-while (secim != "3")
+while (secim != "4")
 {
-    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Çıkış");
+    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Çıkış");
     secim = Console.ReadLine();
     if (secim == "1")
     {
         foreach (Urun urun in urunler)
         {
-            Console.WriteLine(urun.Ad + " - " + urun.Fiyat);
+            Console.WriteLine(urun.Ad + " - " + urun.Fiyat + " - " + urun.StokAdedi);
         }
     }
 
@@ -60,14 +60,38 @@ while (secim != "3")
         }
 
     }
+
     else if (secim == "3")
+    {
+        Console.WriteLine("Stok Güncellenecek Ürün Adı:");
+        string guncellenecekUrun = Console.ReadLine();
+        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == guncellenecekUrun);
+        if (bulunanUrun != null)
+        {
+            Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
+            Console.WriteLine("Yeni Stok Adedi:"); 
+            string yeniStok = Console.ReadLine();
+            int yeniStokAdedi = int.Parse(yeniStok);
+            bulunanUrun.StokAdedi = yeniStokAdedi;
+            Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
+        }
+
+        else
+        {
+            Console.WriteLine("Bulunamadı");
+        }
+    }
+
+
+    else if (secim == "4")
     {
         Console.WriteLine("Çıkış yapılıyor...");
     }
     else
     {
-        Console.WriteLine("Geçersiz seçim"); 
+        Console.WriteLine("Geçersiz seçim");
     }
+
 
 }
 
