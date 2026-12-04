@@ -69,11 +69,18 @@ while (secim != "4")
         if (bulunanUrun != null)
         {
             Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
-            Console.WriteLine("Yeni Stok Adedi:"); 
+            Console.WriteLine("Yeni Stok Adedi:");
             string yeniStok = Console.ReadLine();
-            int yeniStokAdedi = int.Parse(yeniStok);
-            bulunanUrun.StokAdedi = yeniStokAdedi;
-            Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
+            if (int.TryParse(yeniStok, out int yeniStokAdedi))
+            {
+                bulunanUrun.StokAdedi = yeniStokAdedi;
+                Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
+            }
+            else
+            {
+                Console.WriteLine("Geçersiz stok adedi");
+            }
+
         }
 
         else
