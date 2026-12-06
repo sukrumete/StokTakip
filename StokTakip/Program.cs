@@ -75,29 +75,36 @@ while (secim != "6")
         var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == guncellenecekUrun);
 
 
-
-        if (bulunanUrun != null)
+        try
         {
-            Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
-            Console.WriteLine("Yeni Stok Adedi:");
-            string yeniStok = Console.ReadLine();
-            if (int.TryParse(yeniStok, out int yeniStokAdedi))
+            if (bulunanUrun != null)
             {
-                bulunanUrun.StokAdedi = yeniStokAdedi;
-                db.SaveChanges();
-                Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
+                Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
+                Console.WriteLine("Yeni Stok Adedi:");
+                string yeniStok = Console.ReadLine();
+                if (int.TryParse(yeniStok, out int yeniStokAdedi))
+                {
+                    bulunanUrun.StokAdedi = yeniStokAdedi;
+                    db.SaveChanges();
+                    Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
+                }
+                else
+                {
+                    Console.WriteLine("Geçersiz stok adedi");
+                }
+
             }
+
             else
             {
-                Console.WriteLine("Geçersiz stok adedi");
+                Console.WriteLine("Bulunamadı");
             }
-
         }
-
-        else
+        catch
         {
-            Console.WriteLine("Bulunamadı");
+            Console.WriteLine("Stok güncellenirken veritabanı hatası oluştu");
         }
+
     }
 
     else if (secim == "4")
@@ -112,24 +119,30 @@ while (secim != "6")
         Console.WriteLine("Yeni Ürün Stok");
         string yeniUrunStok = Console.ReadLine();
         bool stokGecerli = int.TryParse(yeniUrunStok, out int stokSayisi);
-
-        if (fiyatGecerli && stokGecerli)
+        try
         {
-            Urun yeniUrun = new Urun();
-            yeniUrun.Ad = yeniUrunAd;
-            yeniUrun.Marka = yeniUrunMarka;
-            yeniUrun.Fiyat = fiyatSayisi;
-            yeniUrun.StokAdedi = stokSayisi;
-            db.Urunler.Add(yeniUrun);
-            urunler.Add(yeniUrun);
-            db.SaveChanges();
-            Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
-        }
-        else
-        {
-            Console.WriteLine("Geçersiz fiyat veya stok adedi");
+            if (fiyatGecerli && stokGecerli)
+            {
+                Urun yeniUrun = new Urun();
+                yeniUrun.Ad = yeniUrunAd;
+                yeniUrun.Marka = yeniUrunMarka;
+                yeniUrun.Fiyat = fiyatSayisi;
+                yeniUrun.StokAdedi = stokSayisi;
+                db.Urunler.Add(yeniUrun);
+                urunler.Add(yeniUrun);
+                db.SaveChanges();
+                Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
+            }
+            else
+            {
+                Console.WriteLine("Geçersiz fiyat veya stok adedi");
+            }
         }
 
+        catch
+        {
+            Console.WriteLine("Ürün eklenirken veritabanı hatası oluştu");
+        }
     }
 
     else if (secim == "5")
