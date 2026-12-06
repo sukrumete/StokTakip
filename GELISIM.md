@@ -130,14 +130,14 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 
 ### Versiyon 15: Stok güncellemeyi kalıcı yapmak
 
-- Menü 3'te stok güncelleyince sadece bellekteki ürün değişiyordu, veritabanı haberdar değildi. Hangi satırın eksik olduğunu ilk tahminimde `StokAdedi` dedim (yanlış, o ürünün özelliği). Yapay zekâ "kasaya gitmek" ipucunu hatırlattı ("sepete koy, kasaya git nerede dedik" diye sormuştum), `db.SaveChanges();` satırını ben yazdım
+- Menü 3'te stok güncelleyince sadece bellekteki ürün değişiyordu, veritabanı haberdar değildi. Hangi satırın eksik olduğunu ilk tahminimde `StokAdedi` dedim (yanlış, o ürünün özelliği). Yapay zekâ "kasaya gitmek" ipucunu hatırlattı ("sepete koy, kasaya git nerede dedik" diye sormuştum) ve boşluk doldurma ipucu verdi (`db. ______ ();`), `db.SaveChanges();` satırını ben tamamladım
 - Satırı doğru yere koydum: `bulunanUrun.StokAdedi = yeniStokAdedi;` satırından sonra, `TryParse`'ın `if`'inin içine. Geçersiz sayıda kaydedilecek bir şey olmadığı için `else`'e koymadım
 - Test ettim: Peynir'in stoğunu 80 yaptım, programı kapatıp açtım, Peynir hâlâ 80 çıktı. Aşama 1'in en büyük eksiği (veriler kalıcı değil) çözüldü
 
 ## Özet: kim ne yaptı?
 
 - **Yapay zekâ gösterdi:** `{ get; set; }`, `List`, `.Add` ve `foreach`, `Where` ve `=>` yapısı, `OrderBy` yapısı, `OrderByDescending`, `FirstOrDefault` ve `null` kavramı, `GroupBy` adı ve iç içe `foreach`, `Console.ReadLine()`, `while` fikri (ipucuyla) ve `else if` tuzağı, `int.Parse` ve `int.TryParse(..., out int ...)` kalıbı, EF Core paketleri, `DbSet<Urun>`, `OnConfiguring` ve bağlantı adresi, `Add-Migration` ve `Update-Database` komutları, `-Verbose` ile hatayı görmek, primary key (Id) fikri, `db.SaveChanges()` ve `ToList()`
-- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek, `while` şartını ve menü yapısını kurmak, ürün arama ve stok güncelleme bloklarını yazmak, `StokDbContext` sınıfını ve `using` satırını yazmak, `Urun`'a `Id` eklemek, ürünleri veritabanına eklemek, `ToList()` ile okumak, stok güncellemeye `SaveChanges()` koymak, eksikleri fark etmek (çıkış mesajı, listede stok, ürünlerin yorum yüzünden tabloya girmemesi), SSMS'te tabloyu kontrol etmek, testleri çalıştırmak ve her adımdan sonra commit atmak
+- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek, `while` şartını ve menü yapısını kurmak, ürün arama ve stok güncelleme bloklarını yazmak, `StokDbContext` sınıfını ve `using` satırını yazmak, `Urun`'a `Id` eklemek, ürünleri veritabanına eklemek, `ToList()` ile okumak, stok güncellemeye `SaveChanges()` koymak (boşluk doldurma ipucuyla), eksikleri fark etmek (çıkış mesajı, listede stok, ürünlerin yorum yüzünden tabloya girmemesi), SSMS'te tabloyu kontrol etmek, testleri çalıştırmak ve her adımdan sonra commit atmak
 - **Bana zor geldi:** `TryParse` ve `out`, lambda (`=>`), `GroupBy`, `DbContext` ve `OnConfiguring`, migration kavramı
 
 ## Bilinen sınırlamalar
