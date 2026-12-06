@@ -14,6 +14,7 @@ namespace StokTakip
 
         public int StokAdedi { get; set; }
 
+        public int Id { get; set; }
 
     }
 }
