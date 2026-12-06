@@ -1,4 +1,5 @@
-﻿using StokTakip;
+﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+using StokTakip;
 
 StokDbContext db = new StokDbContext();
 
@@ -39,9 +40,9 @@ yogurt.StokAdedi = 150;
 
 
 string secim = "";
-while (secim != "5")
+while (secim != "6")
 {
-    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Çıkış");
+    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Çıkış");
     secim = Console.ReadLine();
     if (secim == "1")
     {
@@ -131,9 +132,25 @@ while (secim != "5")
 
     }
 
-
-
     else if (secim == "5")
+    {
+        Console.WriteLine("Silenecek Ürün Adı:");
+        string silinecekUrun = Console.ReadLine();
+        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == silinecekUrun);
+        if (bulunanUrun != null)
+        {
+            db.Urunler.Remove(bulunanUrun);
+            urunler.Remove(bulunanUrun);
+            db.SaveChanges();
+            Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
+        }
+        else
+        {
+            Console.WriteLine("Bulunamadı");
+        }
+    }
+
+    else if (secim == "6")
     {
         Console.WriteLine("Çıkış yapılıyor...");
     }
@@ -141,6 +158,7 @@ while (secim != "5")
     {
         Console.WriteLine("Geçersiz seçim");
     }
+    
     
 
 
