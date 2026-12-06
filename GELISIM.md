@@ -1,6 +1,6 @@
-# Stok Takip 📦 
+# Stok Takip 📦
 
-StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zekâdan nerede yardım aldığımı anlatan not. Bu günlük projenin **Aşama 1** hâlini (veritabanı olmadan konsol uygulaması) anlatıyor. Aşama 2 (EF Core ve SQL Server) final sınavlarımdan sonra gelecek.
+StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zekâdan nerede yardım aldığımı anlatan not. Bu günlük projenin **Aşama 1** (veritabanı olmadan konsol uygulaması) ve **Aşama 2** (EF Core ve SQL Server ile kalıcı veri) hâlini anlatıyor. Aşama 2'yi planda final sınavlarından sonraya bırakmıştık, ama finallerden önce başlamak istedim.
 
 ## Nasıl çalıştım?
 
@@ -96,21 +96,59 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - `int.TryParse(yeniStok, out int yeniStokAdedi)` kalıbını yapay zekâ gösterdi, bunu kendi kendime bulamazdım. `if` şartının içine yazılması ve `else`'e "Geçersiz stok adedi" yazdırmak gerektiğini ben yazdım
 - `TryParse`'ın `out` mantığını hâlâ unutuyorum. Yapay zekâ zarf benzetmesiyle anlattı: görevli iki şey söyler, "zarfta sayı var mıydı?" (evet / hayır) ve varsa sayıyı kutuya koyar. `abc` için cevabın hayır olduğunu ve atamanın çalışmayacağını söyleyebildim
 - Menüde `80` yazınca "Geçersiz seçim" dediğini gördüm (`80`'i yeni stok sorusu yerine menüye yazmıştım, bu doğru davranıştı)
-- Programı kapatıp açınca stok güncellemelerinin gittiğini gördüm, çünkü veritabanı yok. Bunu kendim fark ettim, Aşama 2'de çözülecek
+- Programı kapatıp açınca stok güncellemelerinin gittiğini gördüm, çünkü veritabanı yok. Bunu kendim fark ettim, Aşama 2'de çözüldü (bkz. Versiyon 15)
+
+### Versiyon 11: EF Core paketleri ve StokDbContext
+
+- Aşama 2'ye finallerden önce başladım. SSMS'e bağlanıp sunucuya (`localhost`) ve eski projelerimden kalan veritabanlarına (MarketDb, MarketTest, YapilacaklarDb) baktım. StokTakip için bir veritabanını elle açmama gerek olmadığını, EF Core'un kendisi oluşturacağını yapay zekâ söyledi
+- Paketleri (`Microsoft.EntityFrameworkCore.SqlServer` ve `Microsoft.EntityFrameworkCore.Tools`) yapay zekâ gösterdi, NuGet'ten kurmayı ben yaptım. Projem .NET 10 olduğu için `10.0.15` sürümünü seçmem gerektiğini (11.0.0 uymaz) yapay zekâ söyledi. "Bunları neden kuruyoruz" diye sordum: SqlServer paketi C# ile SQL Server arasındaki tercüman, Tools paketi veritabanını kurduran alet çantası
+- `StokDbContext` sınıfını ekleme adımını ben yaptım. İlk denemede sınıfın adını `DbContext` yapmıştım (yanlış, `DbContext` miras alınan hazır sınıf), yapay zekâ fark ettirdi. Dosyanın üstüne `using Microsoft.EntityFrameworkCore;` satırını paketin adından kendim buldum. Son hâli `public class StokDbContext : DbContext`
+- Tabloyu tanıtan `public DbSet<Urun> Urunler { get; set; }` satırında ilk denemede `string` yazdım (tür yanlış). Yapay zekâ türün `DbSet<Urun>` olması gerektiğini söyledi: `List<Urun>`'un veritabanına bağlı hâli. "Bu da karışık" dedim, yapay zekâ `List` ile karşılaştırarak tekrar anlattı
+- `OnConfiguring` satırını ve bağlantı adresini (`UseSqlServer("Server=localhost;Database=StokTakipDb;...")`) yapay zekâ hazır kalıp olarak verdi, ben yazıp yerleştirdim. Bu kısım bana çok karışık geldi, "öncekinden ne farkı var" diye sordum. Anladığım: `DbSet` satırı hangi tabloyu yöneteceğini, `UseSqlServer` ise veritabanının nerede olduğunu söylüyor. Önceki projelerimde (MarketSistemi) `SqlConnection` ile bağlanmıştım, bu yeni yolda adres bir kere `StokDbContext`'in içine yazılıyor
+
+### Versiyon 12: Id, migration ve veritabanının oluşması
+
+- Package Manager Console'u açıp `Add-Migration IlkOlusturma` komutunu çalıştırdım (komutu yapay zekâ verdi). Kırmızı bir hata çıktı ama asıl nedeni göstermiyordu. Yapay zekâ komutu `-Verbose` ile çalıştırmamı söyledi, asıl hata mesajı çıktı: `Urun` için primary key (birincil anahtar) yok. Mesaj İngilizce olduğu için yapay zekâ çevirdi
+- Primary key'in her ürünün kimlik numarası olduğunu, EF Core'un `Id` adlı özelliği otomatik kimlik yaptığını yapay zekâ anlattı. `Urun` sınıfına `public int Id { get; set; }` satırını diğer özelliklere bakarak ben yazdım
+- `Add-Migration` çalışınca `Migrations` klasörü ve plan dosyası çıktı. Dosyayı okudum (`CreateTable`, sütunlar, `PrimaryKey`), içini değiştirmedim. "Migrations nedir" diye iki kez sordum: plan (mimarın çizdiği plan), `Update-Database` ise inşaat. `Update-Database` komutunu yapay zekâ verdi, ben çalıştırdım, sonunda `Done.` yazdı
+- SSMS'te Refresh yapınca `StokTakipDb` veritabanı çıktı. Ben yazmadım, kodum kurdu. Tabloyu açıp Design ile sütunlara baktım: Id (anahtar simgeli), Ad, Marka, Fiyat, StokAdedi, benim `Urun` sınıfımın aynısı
+- Bu konu bana direkt karışık geldi ("yapacak bir şey yok" dedim). Yapay zekâ konuyu dört cümleye indirdi: sınıf tablo kalıbı, `DbContext` kapı görevlisi, `Add-Migration` plan, `Update-Database` inşaat. "Unutacağım hep büyük ihtimalle" dedim, kalıpları unutmamak için yapay zekâ notlarıma EF Core bölümünü ekledi, ben okuyup onayladım
+
+### Versiyon 13: Ürünleri veritabanına koymak
+
+- Görevliyi çağıran `StokDbContext db = new StokDbContext();` satırını `Urun sut = new Urun();` kalıbına bakarak ben yazdım
+- İlk denemede ürünü koymak yerine `urunler = db.Urunler.List();` yazdım (okumaya çalışmışım, `.List()` diye komut da yok). Yapay zekâ düzeltti: `urunler.Add(sut)` kalıbında `urunler` yerine `db.Urunler` yazılacak. `db.Urunler.Add(sut);` satırını ben yazdım. `db.SaveChanges();` satırını yapay zekâ gösterdi (sepete koymak ile kasaya gitmek benzetmesi: `Add` sepete koyar, `SaveChanges` kaydeder)
+- Programı bir kere çalıştırıp SSMS'te `Select Top 1000 Rows` ile baktım: Süt `Id = 1` ile tabloda. `Id`'yi ben vermedim, veritabanı verdi
+- Aynı satırlar her çalıştırmada tekrar çalışıp ürünü ikinci kez ekleyeceği için satırları yorum satırı yaptım
+- Ekmek, Peynir ve Yoğurt'un satırlarını çalıştırmadan yorum yapmıştım, bu yüzden tabloda sadece Süt vardı. "Execute yaptım bir şey olmadı, // yüzünden mi" diye sordum, evet. Satırları açıp bir kere çalıştırdım, sonra tekrar yorum yaptım. Tabloda dört ürün göründü (Id 1-4)
+
+### Versiyon 14: Ürünleri veritabanından okumak
+
+- Menü ve LINQ satırları hâlâ `urunler` listesini kullandığı için listeyi veritabanından doldurdum: `List<Urun> urunler = db.Urunler.ToList();`. `ToList()` komutunu yapay zekâ gösterdi, satırı ben yazdım
+- İlk denemede kutunun adını `urunlerDb` yapmıştım. Aşağıdaki kodlar `urunler` adını kullandığı için hata verecekti, yapay zekâ fark ettirdi, adı geri `urunler` yaptım
+- Menüden `1` ile listeleyince dört ürün de (Süt, Ekmek, Peynir, Yoğurt) veritabanından geldi. Eski `urunler.Add(...)` satırları artık kullanılmıyor, `Where`, `FirstOrDefault` ve `foreach` satırlarını değiştirmem gerekmedi
+
+### Versiyon 15: Stok güncellemeyi kalıcı yapmak
+
+- Menü 3'te stok güncelleyince sadece bellekteki ürün değişiyordu, veritabanı haberdar değildi. Hangi satırın eksik olduğunu ilk tahminimde `StokAdedi` dedim (yanlış, o ürünün özelliği). Yapay zekâ "kasaya gitmek" ipucunu hatırlattı ("sepete koy, kasaya git nerede dedik" diye sormuştum), `db.SaveChanges();` satırını ben yazdım
+- Satırı doğru yere koydum: `bulunanUrun.StokAdedi = yeniStokAdedi;` satırından sonra, `TryParse`'ın `if`'inin içine. Geçersiz sayıda kaydedilecek bir şey olmadığı için `else`'e koymadım
+- Test ettim: Peynir'in stoğunu 80 yaptım, programı kapatıp açtım, Peynir hâlâ 80 çıktı. Aşama 1'in en büyük eksiği (veriler kalıcı değil) çözüldü
 
 ## Özet: kim ne yaptı?
 
-- **Yapay zekâ gösterdi:** `{ get; set; }`, `List`, `.Add` ve `foreach`, `Where` ve `=>` yapısı, `OrderBy` yapısı, `OrderByDescending`, `FirstOrDefault` ve `null` kavramı, `GroupBy` adı ve iç içe `foreach`, `Console.ReadLine()`, `while` fikri (ipucuyla) ve `else if` tuzağı, `int.Parse` ve `int.TryParse(..., out int ...)` kalıbı
-- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek, `while` şartını ve menü yapısını kurmak, ürün arama ve stok güncelleme bloklarını yazmak, eksikleri fark etmek (çıkış mesajı, listede stok, veriler kalıcı değil), testleri çalıştırmak ve her adımdan sonra commit atmak
+- **Yapay zekâ gösterdi:** `{ get; set; }`, `List`, `.Add` ve `foreach`, `Where` ve `=>` yapısı, `OrderBy` yapısı, `OrderByDescending`, `FirstOrDefault` ve `null` kavramı, `GroupBy` adı ve iç içe `foreach`, `Console.ReadLine()`, `while` fikri (ipucuyla) ve `else if` tuzağı, `int.Parse` ve `int.TryParse(..., out int ...)` kalıbı, EF Core paketleri, `DbSet<Urun>`, `OnConfiguring` ve bağlantı adresi, `Add-Migration` ve `Update-Database` komutları, `-Verbose` ile hatayı görmek, primary key (Id) fikri, `db.SaveChanges()` ve `ToList()`
+- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek, `while` şartını ve menü yapısını kurmak, ürün arama ve stok güncelleme bloklarını yazmak, `StokDbContext` sınıfını ve `using` satırını yazmak, `Urun`'a `Id` eklemek, ürünleri veritabanına eklemek, `ToList()` ile okumak, stok güncellemeye `SaveChanges()` koymak, eksikleri fark etmek (çıkış mesajı, listede stok, ürünlerin yorum yüzünden tabloya girmemesi), SSMS'te tabloyu kontrol etmek, testleri çalıştırmak ve her adımdan sonra commit atmak
+- **Bana zor geldi:** `TryParse` ve `out`, lambda (`=>`), `GroupBy`, `DbContext` ve `OnConfiguring`, migration kavramı
 
 ## Bilinen sınırlamalar
 
-- Veriler kalıcı değil: program kapanınca liste silinir, stok güncellemeleri kaybolur
-- Ürün ekleme ve silme yok, ürünler kodun içinde elle yazılı
+- Ürün ekleme ve silme menüsü yok. İlk dört ürünü koddan ekledim, o satırlar tekrar eklenmesin diye yorum satırı olarak duruyor
+- Bağlantı adresi (connection string) `StokDbContext` içine yazılı, ayrı bir ayar dosyasında değil
 - Arama büyük / küçük harfe duyarlı, boşlukları temizlemiyor ve kısmi arama yok
 - Stok güncellerken negatif sayı da kabul ediliyor
 - `Where`, `OrderBy`, `Sum` ve `GroupBy` örnekleri menüye bağlı değil, yorum satırı olarak duruyor
 - Her şey `Program.cs` içinde tek blokta, metotlara bölünmedi
+- `db.SaveChanges()` için hata yönetimi (`try-catch`) yok, veritabanı kapalıysa program çöker
 
 ## Sonraki adımlar
 
@@ -124,6 +162,7 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - [x] Menü döngüsü (`while`), geçersiz seçim ve çıkış mesajı
 - [x] Stok güncelleme
 - [x] Geçersiz sayı kontrolü (`TryParse`)
-- [ ] Aşama 2: EF Core ve SQL Server ile ürünleri kalıcı olarak kaydetmek
+- [x] Aşama 2: EF Core ve SQL Server ile ürünleri kalıcı olarak kaydetmek
 - [ ] Kodu metotlara bölmek
-- [ ] Ürün ekleme ve silme
+- [ ] Ürün ekleme ve silme (veritabanıyla)
+- [ ] Veritabanı hataları için `try-catch`
