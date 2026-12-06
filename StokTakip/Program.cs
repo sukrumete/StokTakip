@@ -39,9 +39,9 @@ yogurt.StokAdedi = 150;
 
 
 string secim = "";
-while (secim != "4")
+while (secim != "5")
 {
-    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Çıkış");
+    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Çıkış");
     secim = Console.ReadLine();
     if (secim == "1")
     {
@@ -99,8 +99,41 @@ while (secim != "4")
         }
     }
 
-
     else if (secim == "4")
+    {
+        Console.WriteLine("Yeni Ürün Adı:");
+        string yeniUrunAd = Console.ReadLine();
+        Console.WriteLine("Yeni Ürün Markası");
+        string yeniUrunMarka = Console.ReadLine();
+        Console.WriteLine("Yeni Ürün Fiyat");
+        string yeniUrunFiyat = Console.ReadLine();
+        bool fiyatGecerli = decimal.TryParse(yeniUrunFiyat, out decimal fiyatSayisi);
+        Console.WriteLine("Yeni Ürün Stok");
+        string yeniUrunStok = Console.ReadLine();
+        bool stokGecerli = int.TryParse(yeniUrunStok, out int stokSayisi);
+
+        if (fiyatGecerli && stokGecerli)
+        {
+            Urun yeniUrun = new Urun();
+            yeniUrun.Ad = yeniUrunAd;
+            yeniUrun.Marka = yeniUrunMarka;
+            yeniUrun.Fiyat = fiyatSayisi;
+            yeniUrun.StokAdedi = stokSayisi;
+            db.Urunler.Add(yeniUrun);
+            urunler.Add(yeniUrun);
+            db.SaveChanges();
+            Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
+        }
+        else
+        {
+            Console.WriteLine("Geçersiz fiyat veya stok adedi");
+        }
+
+    }
+
+
+
+    else if (secim == "5")
     {
         Console.WriteLine("Çıkış yapılıyor...");
     }
@@ -108,6 +141,7 @@ while (secim != "4")
     {
         Console.WriteLine("Geçersiz seçim");
     }
+    
 
 
 }
