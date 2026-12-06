@@ -137,17 +137,28 @@ while (secim != "6")
         Console.WriteLine("Silenecek Ürün Adı:");
         string silinecekUrun = Console.ReadLine();
         var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == silinecekUrun);
-        if (bulunanUrun != null)
+        try
         {
-            db.Urunler.Remove(bulunanUrun);
-            urunler.Remove(bulunanUrun);
-            db.SaveChanges();
-            Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
+
+
+            if (bulunanUrun != null)
+            {
+                db.Urunler.Remove(bulunanUrun);
+                urunler.Remove(bulunanUrun);
+                db.SaveChanges();
+                Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
+            }
+
+            else
+            {
+                Console.WriteLine("Bulunamadı");
+            }
         }
-        else
+        catch
         {
-            Console.WriteLine("Bulunamadı");
+            Console.WriteLine("Ürün silinirken veritabanı hatası oluştu");
         }
+
     }
 
     else if (secim == "6")
@@ -158,8 +169,8 @@ while (secim != "6")
     {
         Console.WriteLine("Geçersiz seçim");
     }
-    
-    
+
+
 
 
 }
