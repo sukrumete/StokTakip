@@ -1,12 +1,15 @@
 ﻿using StokTakip;
 
-List<Urun> urunler = new List<Urun>();
+StokDbContext db = new StokDbContext();
+
+List<Urun> urunler = db.Urunler.ToList();
 Urun sut = new Urun();
 sut.Ad = "Süt";
 sut.Marka = "Sütko";
 sut.Fiyat = 40.5m;
 sut.StokAdedi = 100;
-urunler.Add(sut);
+//db.Urunler.Add(sut);
+//db.SaveChanges();
 
 
 Urun ekmek = new Urun();
@@ -14,7 +17,8 @@ ekmek.Ad = "Ekmek";
 ekmek.Marka = "Ekmeko";
 ekmek.Fiyat = 15.5m;
 ekmek.StokAdedi = 200;
-urunler.Add(ekmek);
+//db.Urunler.Add(ekmek);
+//db.SaveChanges();
 
 
 Urun peynir = new Urun();
@@ -22,14 +26,16 @@ peynir.Ad = "Peynir";
 peynir.Marka = "Peynirko";
 peynir.Fiyat = 50.5m;
 peynir.StokAdedi = 50;
-urunler.Add(peynir);
+//db.Urunler.Add(peynir);
+//db.SaveChanges();
 
 Urun yogurt = new Urun();
 yogurt.Ad = "Yoğurt";
 yogurt.Marka = "Sütko";
 yogurt.Fiyat = 30.5m;
 yogurt.StokAdedi = 150;
-urunler.Add(yogurt);
+//db.Urunler.Add(yogurt);
+//db.SaveChanges();
 
 
 string secim = "";
@@ -66,6 +72,9 @@ while (secim != "4")
         Console.WriteLine("Stok Güncellenecek Ürün Adı:");
         string guncellenecekUrun = Console.ReadLine();
         var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == guncellenecekUrun);
+
+
+
         if (bulunanUrun != null)
         {
             Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
@@ -74,6 +83,7 @@ while (secim != "4")
             if (int.TryParse(yeniStok, out int yeniStokAdedi))
             {
                 bulunanUrun.StokAdedi = yeniStokAdedi;
+                db.SaveChanges();
                 Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
             }
             else
