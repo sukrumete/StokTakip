@@ -1,6 +1,6 @@
 # Stok Takip 📦
 
-StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zekâdan nerede yardım aldığımı anlatan not. Bu günlük projenin **Aşama 1** (veritabanı olmadan konsol uygulaması) ve **Aşama 2** (EF Core ve SQL Server ile kalıcı veri) hâlini anlatıyor. Aşama 2'yi planda final sınavlarından sonraya bırakmıştık, ama finallerden önce başlamak istedim.
+StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zekâdan nerede yardım aldığımı anlatan not. Bu günlük projenin **Aşama 1** (veritabanı olmadan konsol uygulaması) ve **Aşama 2** (EF Core ve SQL Server ile kalıcı veri, ürün ekleme ve silme) hâlini anlatıyor. Aşama 2'yi planda final sınavlarından sonraya bırakmıştık, ama finallerden önce başlamak istedim.
 
 ## Nasıl çalıştım?
 
@@ -61,7 +61,7 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 
 ### Versiyon 7: Menü, listeleme ve ürün arama
 
-- Menüde hangi seçeneklerin olacağını kendim söyledim: ürünleri listele, "ürünleri seç", çıkış. "Seç" seçeneğinin aslında ürün arama olduğunu yapay zekâ söyledi. Ürün ekle seçeneğini yapay zekâ önerdi, önceki projelerde yaptığım için bilerek eklemedim
+- Menüde hangi seçeneklerin olacağını kendim söyledim: ürünleri listele, "ürünleri seç", çıkış. "Seç" seçeneğinin aslında ürün arama olduğunu yapay zekâ söyledi. Ürün ekle seçeneğini yapay zekâ önerdi, önceki projelerde yaptığım için bilerek eklemedim (sonra Versiyon 16'da ekledim)
 - Menü yazısını kendim yazdım. İlk koyduğum yer yanlıştı (ürünlerden önce): kod yukarıdan aşağı çalıştığı için ürünler tepsiye girdikten sonra gelmeli. Yerini düzelttim
 - `Console.ReadLine()` ile seçimi almayı yapay zekâ gösterdi. Kutuya sadece yazı (`"1"`) girdiğini, bu yüzden `secim == "1"` yazdığımı öğrendim
 - Karar vermek için `if` kullanılacağını yapay zekâ ipucuyla buldum, `if (secim == "1")` ve içindeki `foreach`'i ben yazdım
@@ -134,21 +134,47 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Satırı doğru yere koydum: `bulunanUrun.StokAdedi = yeniStokAdedi;` satırından sonra, `TryParse`'ın `if`'inin içine. Geçersiz sayıda kaydedilecek bir şey olmadığı için `else`'e koymadım
 - Test ettim: Peynir'in stoğunu 80 yaptım, programı kapatıp açtım, Peynir hâlâ 80 çıktı. Aşama 1'in en büyük eksiği (veriler kalıcı değil) çözüldü
 
+### Versiyon 16: Ürün ekle menüsü
+
+- Yeni menü seçeneğini yapay zekâ önerdi (Versiyon 7'de önerip ben "bilerek eklememiştim"), bu sefer veritabanına yazma pratiği için kabul ettim. Ürün Ekle 4, Çıkış 5 oldu
+- Menü yazısını ve çıkış numarasını değiştirdim ama `while (secim != "4")` şartını unuttum, 5 yazınca program kapanmadı (Versiyon 9'daki hatanın aynısı). Yapay zekânın yardımıyla `while` şartını ve çıkış `else if`'ini 5 yaptım. Çıkış numarasının iki yerde geçtiğini artık biliyorum
+- Formdaki soruları (ad, marka, fiyat, stok) ve `ReadLine` satırlarını kendim yazdım. Fiyat ve stok için `TryParse` kalıbını Versiyon 10'dan ve MarketSistemi'nden biliyordum ama karıştırdım: stok için `decimal.TryParse` yazdım, `out` kutularını yanlış yere koydum, `intstokSayisi` (boşluk eksik) yazdım. Yapay zekâ her `TryParse` satırındaki üç kutuyu (metin kutusu, bool kutusu, sayı kutusu) bir tabloyla gösterdi, düzeltmeyi ben yaptım
+- `if` şartını `TryParse` satırlarından önce yazmıştım (kutu henüz tanımlı değildi, kod yukarıdan aşağı çalışır) ve `&` yazmıştım. Yapay zekâ `&&` olduğunu ve `if`'in aşağıda olması gerektiğini söyledi, `else` eklememi hatırlattı. Düzeltmeyi ben yaptım
+- Visual Studio'nun gri önerisini Tab ile kabul edip koda istemediğim bir `Trim()` satırı soktum. Yapay zekâ silmemi ve Tab'a basmamamı söyledi, sildim
+- Yeni ürünü kaydetmek için kartı kendim oluşturdum (`new Urun()`), ama özelliklere değer atarken kendi kendine atamalar yazdım (`yeniUrunAd = yeniUrunAd;` gibi). Yapay zekâ bir örnek satır gösterdi (`yeniUrun.Ad = yeniUrunAd;`), diğer üç özelliği ben yazdım. Veritabanına kaydeden `db.Urunler.Add(yeniUrun);` ve `db.SaveChanges();` satırlarını Versiyon 13'teki kalıba bakarak ben yazdım
+- Test ettim: "Muz" ekledim, "Yeni Ürün Eklendi" yazdı ama menü 1'de Muz görünmedi. Nedenini ben bulamadım. Yapay zekâ `urunler` listesinin program açılırken bir kere doldurulduğunu, sonradan veritabanına eklenenin listeye kendiliğinden gelmediğini anlattı. İki çözüm seçeneği sundu (listeye de eklemek ya da listeyi veritabanından yeniden okumak), ilkini ben seçtim
+- `urunler.Add(...)` satırını yazmakta takıldım, ipucu istedim. Yapay zekâ boşluk doldurma ipucu verdi (`urunler.Add( ______ );`), kartın adını (`yeniUrun`) ben yazdım ve doğru yere (`if`'in içine) koydum
+- "Bunu neden ekledik" diye sordum, tam anlamamıştım. Yapay zekâ depo (veritabanı) ve tepsi (liste) benzetmesiyle anlattı: `db.` satırı depoyu, `urunler.` satırı tepsiyi değiştirir, ikisi ayrı yerdir. "Sanırım anladım" dedim. Kontrol sorusuna (program kapanıp açılınca Muz listede olur mu) doğru cevap verdim: tepsi açılışta depodan dolduğu için evet
+- Test ettim: Muz eklendi ve listede göründü, fiyat ve stok yerine `abc` yazınca "Geçersiz fiyat veya stok adedi" çıktı ve ürün eklenmedi, programı kapatıp açınca ürünler yerinde durdu. Testte ilk Muz'u iki kez eklediğim için iki Muz oldu
+- Commit: "Urun ekleme menusu eklendi". Push ederken Visual Studio "uzaktaki sürüm senden önde" dedi (README ve GELISIM'i GitHub'dan düzenlemiştim). "Pull then Push" ile çözdüm
+
+### Versiyon 17: Ürün sil menüsü
+
+- Ürün silme seçeneğini kendim istedim ("ürün silme de ekleyelim" dedim). Ürün Sil 5, Çıkış 6 oldu. Bu sefer menü yazısını, `while (secim != "6")` şartını ve çıkış `else if`'ini ilk seferde doğru güncelledim
+- Silinecek ürünün adını soran satırları ve `ReadLine`'ı kendim yazdım. Ürünü bulmak için yapay zekâ menü 3'teki `FirstOrDefault` satırını hatırlattı, kutunun adını (`silinecekUrun`) koyarak ben yazdım. "Bunu neden yazdık" diye sordum: silmeden önce kullanıcının yazdığı yazıdan listedeki gerçek kartı bulmak gerekiyor (rafta yoğurdu bul, sonra çıkar). `if (bulunanUrun != null)` ve `else` ("Bulunamadı") kontrolünü menü 3'e bakarak ben yazdım
+- Silmek için `Remove` adını yapay zekâ ipucuyla söyledi (`Add`'in tersi). Ekleme gibi silmede de iki yerden çıkarmam gerektiğini (depo ve tepsi) ve en sonda `SaveChanges` gerektiğini yapay zekâ söyledi. Satırları (`db.Urunler.Remove(bulunanUrun);`, `urunler.Remove(bulunanUrun);`, `db.SaveChanges();`, "Ürün Silindi" mesajı) ben yazdım
+- Bloğun tamamını satır satır anlatmasını istedim, ayrıca "neden `db`" diye sordum. Yapay zekâ `db`'nin kapı görevlisi olduğunu, veritabanıyla sadece onun konuştuğunu, `urunler`'in ise sadece programın hafızasındaki liste olduğunu anlattı. "Anladım" dedim
+- Test ettim: "Muz" yazınca ilk Muz silindi (iki Muz vardı, yalnızca ilk bulunan gitti), listede bir Muz kaldı, `abc` yazınca "Bulunamadı" çıktı, programı kapatıp açınca silinen ürün geri gelmedi (veritabanından gerçekten silindi)
+- Commit: "Urun silme menusu eklendi"
+- Programın artık ekleme, listeleme, güncelleme ve silme işlemlerinin dördünü de yaptığını fark ettim
+
 ## Özet: kim ne yaptı?
 
-- **Yapay zekâ gösterdi:** `{ get; set; }`, `List`, `.Add` ve `foreach`, `Where` ve `=>` yapısı, `OrderBy` yapısı, `OrderByDescending`, `FirstOrDefault` ve `null` kavramı, `GroupBy` adı ve iç içe `foreach`, `Console.ReadLine()`, `while` fikri (ipucuyla) ve `else if` tuzağı, `int.Parse` ve `int.TryParse(..., out int ...)` kalıbı, EF Core paketleri, `DbSet<Urun>`, `OnConfiguring` ve bağlantı adresi, `Add-Migration` ve `Update-Database` komutları, `-Verbose` ile hatayı görmek, primary key (Id) fikri, `db.SaveChanges()` ve `ToList()`
-- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek, `while` şartını ve menü yapısını kurmak, ürün arama ve stok güncelleme bloklarını yazmak, `StokDbContext` sınıfını ve `using` satırını yazmak, `Urun`'a `Id` eklemek, ürünleri veritabanına eklemek, `ToList()` ile okumak, stok güncellemeye `SaveChanges()` koymak (boşluk doldurma ipucuyla), eksikleri fark etmek (çıkış mesajı, listede stok, ürünlerin yorum yüzünden tabloya girmemesi), SSMS'te tabloyu kontrol etmek, testleri çalıştırmak ve her adımdan sonra commit atmak
-- **Bana zor geldi:** `TryParse` ve `out`, lambda (`=>`), `GroupBy`, `DbContext` ve `OnConfiguring`, migration kavramı
+- **Yapay zekâ gösterdi:** `{ get; set; }`, `List`, `.Add` ve `foreach`, `Where` ve `=>` yapısı, `OrderBy` yapısı, `OrderByDescending`, `FirstOrDefault` ve `null` kavramı, `GroupBy` adı ve iç içe `foreach`, `Console.ReadLine()`, `while` fikri (ipucuyla) ve `else if` tuzağı, `int.Parse` ve `int.TryParse(..., out int ...)` kalıbı, EF Core paketleri, `DbSet<Urun>`, `OnConfiguring` ve bağlantı adresi, `Add-Migration` ve `Update-Database` komutları, `-Verbose` ile hatayı görmek, primary key (Id) fikri, `db.SaveChanges()` ve `ToList()`, ürün ekle menüsü önerisi, `TryParse` üç kutu tablosu, `&&`, kartın özelliğine değer atama örneği, listenin veritabanından ayrı olması (depo ve tepsi) ve `urunler.Add` ipucu, `Remove` adı ve silmede iki yerden çıkarma
+- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek (ürün silmeyi ben istedim), `while` şartını ve menü yapısını kurmak, ürün arama, stok güncelleme, ürün ekleme ve ürün silme bloklarını yazmak, `StokDbContext` sınıfını ve `using` satırını yazmak, `Urun`'a `Id` eklemek, ürünleri veritabanına eklemek, `ToList()` ile okumak, stok güncellemeye `SaveChanges()` koymak (boşluk doldurma ipucuyla), `urunler.Add(yeniUrun)` satırını yazmak (boşluk doldurma ipucuyla), eksikleri fark etmek (çıkış mesajı, listede stok, ürünlerin yorum yüzünden tabloya girmediği), SSMS'te tabloyu kontrol etmek, testleri çalıştırmak ve her adımdan sonra commit atmak
+- **Bana zor geldi:** `TryParse` ve `out` (ürün eklerken tekrar karıştırdım), lambda (`=>`), `GroupBy`, `DbContext` ve `OnConfiguring`, migration kavramı, veritabanı ile listenin ayrı olması (`urunler.Add` neden gerekli)
 
 ## Bilinen sınırlamalar
 
-- Ürün ekleme ve silme menüsü yok. İlk dört ürünü koddan ekledim, o satırlar tekrar eklenmesin diye yorum satırı olarak duruyor
+- Aynı adda ürün eklenmesini engelleyen kontrol yok (test ederken iki "Muz" eklendi). Ürün adı ve marka boş bırakılabiliyor
+- Silme ada göre çalışıyor, aynı adda birden fazla ürün varsa sadece ilk bulunan silinir. Silmeden önce onay sorulmuyor
 - Bağlantı adresi (connection string) `StokDbContext` içine yazılı, ayrı bir ayar dosyasında değil
-- Arama büyük / küçük harfe duyarlı, boşlukları temizlemiyor ve kısmi arama yok
-- Stok güncellerken negatif sayı da kabul ediliyor
+- Arama ve silme büyük / küçük harfe duyarlı, boşlukları temizlemiyor ve kısmi arama yok
+- Stok güncellerken ve ürün eklerken negatif sayı da kabul ediliyor
 - `Where`, `OrderBy`, `Sum` ve `GroupBy` örnekleri menüye bağlı değil, yorum satırı olarak duruyor
+- İlk dört ürünü ekleyen satırlar yorum satırı olarak duruyor, proje yeni kurulursa tablo boş gelir (ürünler menüden eklenebilir)
 - Her şey `Program.cs` içinde tek blokta, metotlara bölünmedi
-- `db.SaveChanges()` için hata yönetimi (`try-catch`) yok, veritabanı kapalıysa program çöker
+- `db.SaveChanges()` için hata yönetimi (`try-catch`) yok (ekleme, güncelleme ve silmede), veritabanı kapalıysa program çöker
 
 ## Sonraki adımlar
 
@@ -163,6 +189,7 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - [x] Stok güncelleme
 - [x] Geçersiz sayı kontrolü (`TryParse`)
 - [x] Aşama 2: EF Core ve SQL Server ile ürünleri kalıcı olarak kaydetmek
+- [x] Ürün ekleme (veritabanıyla)
+- [x] Ürün silme (veritabanıyla)
 - [ ] Kodu metotlara bölmek
-- [ ] Ürün ekleme ve silme (veritabanıyla)
 - [ ] Veritabanı hataları için `try-catch`
