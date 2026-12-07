@@ -139,8 +139,8 @@ while (secim != "6")
                 yeniUrun.Fiyat = fiyatSayisi;
                 yeniUrun.StokAdedi = stokSayisi;
                 db.Urunler.Add(yeniUrun);
-                urunler.Add(yeniUrun);
                 db.SaveChanges();
+                urunler.Add(yeniUrun);
                 Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
             }
             else
@@ -167,8 +167,8 @@ while (secim != "6")
             if (bulunanUrun != null)
             {
                 db.Urunler.Remove(bulunanUrun);
-                urunler.Remove(bulunanUrun);
                 db.SaveChanges();
+                urunler.Remove(bulunanUrun);
                 Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
             }
 
