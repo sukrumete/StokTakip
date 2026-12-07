@@ -1,9 +1,19 @@
-﻿using Microsoft.EntityFrameworkCore.Diagnostics;
+﻿
 using StokTakip;
 
 StokDbContext db = new StokDbContext();
 
-List<Urun> urunler = db.Urunler.ToList();
+List<Urun> urunler = new List<Urun>();
+try
+{
+    urunler = db.Urunler.ToList();
+}
+catch
+{
+    Console.WriteLine("Veritabanı bağlantısı kurulamadı. Lütfen bağlantınızı kontrol edin.");
+    return;
+}
+
 Urun sut = new Urun();
 sut.Ad = "Süt";
 sut.Marka = "Sütko";
