@@ -63,15 +63,7 @@ while (secim != "6")
     {
         Console.WriteLine("Aranacak Ürün Adı:");
         string aranacakUrun = Console.ReadLine();
-        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == aranacakUrun);
-        if (bulunanUrun != null)
-        {
-            Console.WriteLine("Bulundu: " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
-        }
-        else
-        {
-            Console.WriteLine("Bulunamadı");
-        }
+        UrunleriAra(aranacakUrun);
 
     }
 
@@ -253,4 +245,23 @@ void UrunleriListele()
     {
         Console.WriteLine(urun.Ad + " - " + urun.Fiyat + " - " + urun.StokAdedi);
     }
+}
+
+    void UrunleriAra(string aranacakUrun)
+    {
+        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == aranacakUrun);
+        if (bulunanUrun != null)
+        {
+            Console.WriteLine("Bulundu: " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
+        }
+        else
+        {
+            Console.WriteLine("Bulunamadı");
+        }
+
+    }
+
+void StokGuncelle(string guncellenecekUrun)
+{
+
 }
