@@ -56,10 +56,7 @@ while (secim != "6")
     secim = Console.ReadLine();
     if (secim == "1")
     {
-        foreach (Urun urun in urunler)
-        {
-            Console.WriteLine(urun.Ad + " - " + urun.Fiyat + " - " + urun.StokAdedi);
-        }
+        UrunleriListele();
     }
 
     else if (secim == "2")
@@ -249,3 +246,11 @@ while (secim != "6")
 //        Console.WriteLine(" - " + urun.Ad);
 //    }
 //}
+
+void UrunleriListele()
+{
+    foreach (Urun urun in urunler)
+    {
+        Console.WriteLine(urun.Ad + " - " + urun.Fiyat + " - " + urun.StokAdedi);
+    }
+}
