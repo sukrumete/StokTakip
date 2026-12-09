@@ -83,7 +83,7 @@ while (secim != "6")
         Console.WriteLine("Stok Güncellenecek Ürün Adı:");
         string guncellenecekUrun = Console.ReadLine();
         var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == guncellenecekUrun);
-
+        int eskiStok = 0;
 
         try
         {
@@ -94,6 +94,7 @@ while (secim != "6")
                 string yeniStok = Console.ReadLine();
                 if (int.TryParse(yeniStok, out int yeniStokAdedi))
                 {
+                    eskiStok = bulunanUrun.StokAdedi;
                     bulunanUrun.StokAdedi = yeniStokAdedi;
                     db.SaveChanges();
                     Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
@@ -112,6 +113,7 @@ while (secim != "6")
         }
         catch
         {
+            bulunanUrun.StokAdedi = eskiStok;
             Console.WriteLine("Stok güncellenirken veritabanı hatası oluştu");
         }
 
