@@ -71,40 +71,7 @@ while (secim != "6")
     {
         Console.WriteLine("Stok Güncellenecek Ürün Adı:");
         string guncellenecekUrun = Console.ReadLine();
-        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == guncellenecekUrun);
-        int eskiStok = 0;
-
-        try
-        {
-            if (bulunanUrun != null)
-            {
-                Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
-                Console.WriteLine("Yeni Stok Adedi:");
-                string yeniStok = Console.ReadLine();
-                if (int.TryParse(yeniStok, out int yeniStokAdedi))
-                {
-                    eskiStok = bulunanUrun.StokAdedi;
-                    bulunanUrun.StokAdedi = yeniStokAdedi;
-                    db.SaveChanges();
-                    Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
-                }
-                else
-                {
-                    Console.WriteLine("Geçersiz stok adedi");
-                }
-
-            }
-
-            else
-            {
-                Console.WriteLine("Bulunamadı");
-            }
-        }
-        catch
-        {
-            bulunanUrun.StokAdedi = eskiStok;
-            Console.WriteLine("Stok güncellenirken veritabanı hatası oluştu");
-        }
+        StokGuncelle(guncellenecekUrun);
 
     }
 
@@ -263,5 +230,38 @@ void UrunleriListele()
 
 void StokGuncelle(string guncellenecekUrun)
 {
+    var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == guncellenecekUrun);
+    int eskiStok = 0;
 
+    try
+    {
+        if (bulunanUrun != null)
+        {
+            Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
+            Console.WriteLine("Yeni Stok Adedi:");
+            string yeniStok = Console.ReadLine();
+            if (int.TryParse(yeniStok, out int yeniStokAdedi))
+            {
+                eskiStok = bulunanUrun.StokAdedi;
+                bulunanUrun.StokAdedi = yeniStokAdedi;
+                db.SaveChanges();
+                Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
+            }
+            else
+            {
+                Console.WriteLine("Geçersiz stok adedi");
+            }
+
+        }
+
+        else
+        {
+            Console.WriteLine("Bulunamadı");
+        }
+    }
+    catch
+    {
+        bulunanUrun.StokAdedi = eskiStok;
+        Console.WriteLine("Stok güncellenirken veritabanı hatası oluştu");
+    }
 }
