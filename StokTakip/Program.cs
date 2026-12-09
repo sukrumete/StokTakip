@@ -87,59 +87,24 @@ while (secim != "6")
         Console.WriteLine("Yeni Ürün Stok");
         string yeniUrunStok = Console.ReadLine();
         bool stokGecerli = int.TryParse(yeniUrunStok, out int stokSayisi);
-        try
+
+        if (fiyatGecerli && stokGecerli)
         {
-            if (fiyatGecerli && stokGecerli)
-            {
-                Urun yeniUrun = new Urun();
-                yeniUrun.Ad = yeniUrunAd;
-                yeniUrun.Marka = yeniUrunMarka;
-                yeniUrun.Fiyat = fiyatSayisi;
-                yeniUrun.StokAdedi = stokSayisi;
-                db.Urunler.Add(yeniUrun);
-                db.SaveChanges();
-                urunler.Add(yeniUrun);
-                Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
-            }
-            else
-            {
-                Console.WriteLine("Geçersiz fiyat veya stok adedi");
-            }
+            UrunEkle(yeniUrunAd, yeniUrunMarka, fiyatSayisi, stokSayisi);
+        }
+        else
+        {
+            Console.WriteLine("Geçersiz fiyat veya stok adedi");
         }
 
-        catch
-        {
-            Console.WriteLine("Ürün eklenirken veritabanı hatası oluştu");
-        }
     }
 
     else if (secim == "5")
     {
         Console.WriteLine("Silenecek Ürün Adı:");
         string silinecekUrun = Console.ReadLine();
-        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == silinecekUrun);
-        try
-        {
 
-
-            if (bulunanUrun != null)
-            {
-                db.Urunler.Remove(bulunanUrun);
-                db.SaveChanges();
-                urunler.Remove(bulunanUrun);
-                Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
-            }
-
-            else
-            {
-                Console.WriteLine("Bulunamadı");
-            }
-        }
-        catch
-        {
-            Console.WriteLine("Ürün silinirken veritabanı hatası oluştu");
-        }
-
+        UrunSil(silinecekUrun);
     }
 
     else if (secim == "6")
@@ -263,5 +228,54 @@ void StokGuncelle(string guncellenecekUrun)
     {
         bulunanUrun.StokAdedi = eskiStok;
         Console.WriteLine("Stok güncellenirken veritabanı hatası oluştu");
+    }
+}
+
+void UrunEkle(string yeniUrunAd, string yeniMarka, decimal yeniFiyat, int yeniStokAdedi)
+{
+    try
+    {
+        Urun yeniUrun = new Urun();
+        yeniUrun.Ad = yeniUrunAd;
+        yeniUrun.Marka = yeniMarka;
+        yeniUrun.Fiyat = yeniFiyat;
+        yeniUrun.StokAdedi = yeniStokAdedi;
+        db.Urunler.Add(yeniUrun);
+        db.SaveChanges();
+        urunler.Add(yeniUrun);
+        Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
+
+
+    }
+
+    catch
+    {
+        Console.WriteLine("Ürün eklenirken veritabanı hatası oluştu");
+    }
+}
+
+void UrunSil(string silinecekUrun)
+{
+    var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == silinecekUrun);
+    try
+    {
+
+
+        if (bulunanUrun != null)
+        {
+            db.Urunler.Remove(bulunanUrun);
+            db.SaveChanges();
+            urunler.Remove(bulunanUrun);
+            Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
+        }
+
+        else
+        {
+            Console.WriteLine("Bulunamadı");
+        }
+    }
+    catch
+    {
+        Console.WriteLine("Ürün silinirken veritabanı hatası oluştu");
     }
 }
