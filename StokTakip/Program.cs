@@ -14,6 +14,10 @@ catch
     return;
 }
 
+UrunServisi urunServisi = new UrunServisi(db, urunler);
+
+
+
 Urun sut = new Urun();
 sut.Ad = "Süt";
 sut.Marka = "Sütko";
@@ -56,14 +60,14 @@ while (secim != "6")
     secim = Console.ReadLine();
     if (secim == "1")
     {
-        UrunleriListele();
+        urunServisi.UrunleriListele();
     }
 
     else if (secim == "2")
     {
         Console.WriteLine("Aranacak Ürün Adı:");
         string aranacakUrun = Console.ReadLine();
-        UrunleriAra(aranacakUrun);
+        urunServisi.UrunleriAra(aranacakUrun);
 
     }
 
@@ -71,7 +75,7 @@ while (secim != "6")
     {
         Console.WriteLine("Stok Güncellenecek Ürün Adı:");
         string guncellenecekUrun = Console.ReadLine();
-        StokGuncelle(guncellenecekUrun);
+        urunServisi.StokGuncelle(guncellenecekUrun);
 
     }
 
@@ -90,7 +94,7 @@ while (secim != "6")
 
         if (fiyatGecerli && stokGecerli)
         {
-            UrunEkle(yeniUrunAd, yeniUrunMarka, fiyatSayisi, stokSayisi);
+            urunServisi.UrunEkle(yeniUrunAd, yeniUrunMarka, fiyatSayisi, stokSayisi);
         }
         else
         {
@@ -104,7 +108,7 @@ while (secim != "6")
         Console.WriteLine("Silenecek Ürün Adı:");
         string silinecekUrun = Console.ReadLine();
 
-        UrunSil(silinecekUrun);
+        urunServisi.UrunSil(silinecekUrun);
     }
 
     else if (secim == "6")
@@ -170,112 +174,3 @@ while (secim != "6")
 //        Console.WriteLine(" - " + urun.Ad);
 //    }
 //}
-
-void UrunleriListele()
-{
-    foreach (Urun urun in urunler)
-    {
-        Console.WriteLine(urun.Ad + " - " + urun.Fiyat + " - " + urun.StokAdedi);
-    }
-}
-
-    void UrunleriAra(string aranacakUrun)
-    {
-        var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == aranacakUrun);
-        if (bulunanUrun != null)
-        {
-            Console.WriteLine("Bulundu: " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
-        }
-        else
-        {
-            Console.WriteLine("Bulunamadı");
-        }
-
-    }
-
-void StokGuncelle(string guncellenecekUrun)
-{
-    var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == guncellenecekUrun);
-    int eskiStok = 0;
-
-    try
-    {
-        if (bulunanUrun != null)
-        {
-            Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
-            Console.WriteLine("Yeni Stok Adedi:");
-            string yeniStok = Console.ReadLine();
-            if (int.TryParse(yeniStok, out int yeniStokAdedi))
-            {
-                eskiStok = bulunanUrun.StokAdedi;
-                bulunanUrun.StokAdedi = yeniStokAdedi;
-                db.SaveChanges();
-                Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
-            }
-            else
-            {
-                Console.WriteLine("Geçersiz stok adedi");
-            }
-
-        }
-
-        else
-        {
-            Console.WriteLine("Bulunamadı");
-        }
-    }
-    catch
-    {
-        bulunanUrun.StokAdedi = eskiStok;
-        Console.WriteLine("Stok güncellenirken veritabanı hatası oluştu");
-    }
-}
-
-void UrunEkle(string yeniUrunAd, string yeniMarka, decimal yeniFiyat, int yeniStokAdedi)
-{
-    try
-    {
-        Urun yeniUrun = new Urun();
-        yeniUrun.Ad = yeniUrunAd;
-        yeniUrun.Marka = yeniMarka;
-        yeniUrun.Fiyat = yeniFiyat;
-        yeniUrun.StokAdedi = yeniStokAdedi;
-        db.Urunler.Add(yeniUrun);
-        db.SaveChanges();
-        urunler.Add(yeniUrun);
-        Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
-
-
-    }
-
-    catch
-    {
-        Console.WriteLine("Ürün eklenirken veritabanı hatası oluştu");
-    }
-}
-
-void UrunSil(string silinecekUrun)
-{
-    var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == silinecekUrun);
-    try
-    {
-
-
-        if (bulunanUrun != null)
-        {
-            db.Urunler.Remove(bulunanUrun);
-            db.SaveChanges();
-            urunler.Remove(bulunanUrun);
-            Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
-        }
-
-        else
-        {
-            Console.WriteLine("Bulunamadı");
-        }
-    }
-    catch
-    {
-        Console.WriteLine("Ürün silinirken veritabanı hatası oluştu");
-    }
-}
