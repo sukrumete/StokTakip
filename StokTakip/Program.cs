@@ -101,6 +101,12 @@ while (secim != "7")
 
         Console.WriteLine("Yeni Ürün Adı:");
         string yeniUrunAd = Console.ReadLine();
+        bool urunVarMi = urunler.Any(urun => urun.Ad.Trim().ToLower() == yeniUrunAd.Trim().ToLower());
+        if (urunVarMi)
+        {
+            Console.WriteLine("Bu isimde bir ürün zaten mevcut.");
+            continue;
+        }
         Console.WriteLine("Yeni Ürün Markası");
         string yeniUrunMarka = Console.ReadLine();
         Console.WriteLine("Yeni Ürün Fiyat");
