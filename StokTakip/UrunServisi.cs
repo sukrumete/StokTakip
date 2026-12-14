@@ -1,0 +1,151 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace StokTakip
+{
+    public class UrunServisi
+    {
+        private StokDbContext _db;
+        private List<Urun> _urunler;
+
+        public UrunServisi(StokDbContext db, List<Urun> urunler)
+        {
+            _db = db;
+            _urunler = urunler;
+        }
+
+        public void UrunleriListele()
+        {
+            foreach (Urun urun in _urunler)
+            {
+                Console.WriteLine(urun.Ad + " - " + urun.Fiyat + " - " + urun.StokAdedi + " - " + urun.Kategori.Ad);
+            }
+        }
+
+        public void UrunleriAra(string aranacakUrun)
+        {
+            var bulunanUrun = _urunler.FirstOrDefault(urun => urun.Ad.Trim().ToLower().Contains(aranacakUrun.Trim().ToLower()));
+            if (bulunanUrun != null)
+            {
+                Console.WriteLine("Bulundu: " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
+            }
+            else
+            {
+                Console.WriteLine("Bulunamadı");
+            }
+
+        }
+
+        public void StokGuncelle(string guncellenecekUrun)
+        {
+            var bulunanUrun = _urunler.FirstOrDefault(urun => urun.Ad.Trim().ToLower() == guncellenecekUrun.Trim().ToLower());
+            int eskiStok = 0;
+
+            try
+            {
+                if (bulunanUrun != null)
+                {
+                    Console.WriteLine("Mevcut Stok Adedi: " + bulunanUrun.StokAdedi);
+                    Console.WriteLine("Yeni Stok Adedi:");
+                    string yeniStok = Console.ReadLine();
+                    if (int.TryParse(yeniStok, out int yeniStokAdedi))
+                    {
+                        eskiStok = bulunanUrun.StokAdedi;
+                        bulunanUrun.StokAdedi = yeniStokAdedi;
+                        _db.SaveChanges();
+                        Console.WriteLine("Stok Güncellendi: " + bulunanUrun.Ad + " - " + bulunanUrun.StokAdedi);
+                    }
+                    else
+                    {
+                        Console.WriteLine("Geçersiz stok adedi");
+                    }
+
+                }
+
+                else
+                {
+                    Console.WriteLine("Bulunamadı");
+                }
+            }
+            catch
+            {
+                bulunanUrun.StokAdedi = eskiStok;
+                Console.WriteLine("Stok güncellenirken veritabanı hatası oluştu");
+            }
+        }
+
+        public void UrunEkle(string yeniUrunAd, string yeniMarka, decimal yeniFiyat, int yeniStokAdedi, int yeniKategoriId)
+        {
+            try
+            {
+                bool urunVarMi = _urunler.Any(urun => urun.Ad.Trim().ToLower() == yeniUrunAd.Trim().ToLower());
+                if (urunVarMi)
+                {
+                    Console.WriteLine("Bu İsimde Ürün Var.");
+                    return;
+                }
+                Urun yeniUrun = new Urun();
+                yeniUrun.Ad = yeniUrunAd;
+                yeniUrun.Marka = yeniMarka;
+                yeniUrun.Fiyat = yeniFiyat;
+                yeniUrun.StokAdedi = yeniStokAdedi;
+                yeniUrun.KategoriId = yeniKategoriId;
+                _db.Urunler.Add(yeniUrun);
+                _db.SaveChanges();
+                _urunler.Add(yeniUrun);
+                Console.WriteLine("Yeni Ürün Eklendi: " + yeniUrun.Ad + " - " + yeniUrun.Fiyat + " - " + yeniUrun.StokAdedi);
+
+
+            }
+
+            catch
+            {
+                Console.WriteLine("Ürün eklenirken veritabanı hatası oluştu");
+            }
+        }
+
+        public void UrunSil(string silinecekUrun)
+        {
+            var bulunanUrun = _urunler.FirstOrDefault(urun => urun.Ad.Trim().ToLower() == silinecekUrun.Trim().ToLower());
+            try
+            {
+
+
+                if (bulunanUrun != null)
+                {
+                    _db.Urunler.Remove(bulunanUrun);
+                    _db.SaveChanges();
+                    _urunler.Remove(bulunanUrun);
+                    Console.WriteLine("Ürün Silindi: " + bulunanUrun.Ad);
+                }
+
+                else
+                {
+                    Console.WriteLine("Bulunamadı");
+                }
+            }
+            catch
+            {
+                Console.WriteLine("Ürün silinirken veritabanı hatası oluştu");
+            }
+        }
+
+        public void UrunOzeti()
+        {
+            Console.WriteLine("Ürün Özeti:");
+            Console.WriteLine("Toplam Ürün Sayısı: " + _urunler.Count);
+            Console.WriteLine("Stoğu 100 ve Altında Olan Ürün Sayısı: " + _urunler.Count(urun => urun.StokAdedi <= 100));
+
+            var azStoklular = _urunler.Where(urun => urun.StokAdedi <= 100);
+            Console.WriteLine("Az Stoklu Ürünler:");
+            foreach (Urun urun in azStoklular)
+            {
+                Console.WriteLine(urun.Ad + " - " + urun.StokAdedi);
+            }
+        }
+
+
+
+    }
+}
