@@ -112,25 +112,38 @@ while (secim != "7")
         Console.WriteLine("Yeni Ürün Fiyat");
         string yeniUrunFiyat = Console.ReadLine();
         bool fiyatGecerli = decimal.TryParse(yeniUrunFiyat, out decimal fiyatSayisi);
+        if (!fiyatGecerli)
+        {
+            Console.WriteLine("Geçersiz fiyat");
+            continue;
+        }
         Console.WriteLine("Yeni Ürün Stok");
         string yeniUrunStok = Console.ReadLine();
+        bool stokGecerli = int.TryParse(yeniUrunStok, out int stokSayisi);
+        if (!stokGecerli)
+        {
+            Console.WriteLine("Geçersiz stok adedi");
+            continue;
+        }
         foreach (var kategori in kategoriler)
         {
             Console.WriteLine(kategori.Id + " - " + kategori.Ad);
         }
+        if (kategoriler.Count == 0)
+        {
+            Console.WriteLine("Kategori bulunamadı. Lütfen önce kategori ekleyin.");
+            continue;
+        }
         Console.WriteLine("Yeni Ürün Kategorisi");
         string yeniUrunKategori = Console.ReadLine();
         bool kategoriGecerli = int.TryParse(yeniUrunKategori, out int kategoriId);
-        bool stokGecerli = int.TryParse(yeniUrunStok, out int stokSayisi);
         bool kategoriVarMi = kategoriler.Any(kategori => kategoriId == kategori.Id);
-        if (fiyatGecerli && stokGecerli && kategoriGecerli && kategoriVarMi)
+        if (!kategoriGecerli || !kategoriVarMi)
         {
-            urunServisi.UrunEkle(yeniUrunAd, yeniUrunMarka, fiyatSayisi, stokSayisi, kategoriId);
+            Console.WriteLine("Geçersiz Kategori Id");
+            continue;
         }
-        else
-        {
-            Console.WriteLine("Geçersiz fiyat, stok adedi veya kategori");
-        }
+        urunServisi.UrunEkle(yeniUrunAd, yeniUrunMarka, fiyatSayisi, stokSayisi, kategoriId);
 
     }
 
