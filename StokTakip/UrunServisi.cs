@@ -145,6 +145,25 @@ namespace StokTakip
             }
         }
 
+        public void KategoriOzeti()
+        {
+            Dictionary<string, int> kategoriSayilari = new Dictionary<string, int>();
+            foreach (var urun in _urunler)
+            {
+                if (!kategoriSayilari.ContainsKey(urun.Kategori.Ad))
+                {
+                    kategoriSayilari[urun.Kategori.Ad] = 1;
+                }
+                else
+                {
+                    kategoriSayilari[urun.Kategori.Ad]++;
+                }
+            }
+            foreach (var kategori in kategoriSayilari)
+            {
+                Console.WriteLine("Kategori: " + kategori.Key + " - Ürün Sayısı: " + kategori.Value);
+            }
+        }
 
 
     }

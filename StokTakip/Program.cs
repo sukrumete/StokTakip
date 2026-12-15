@@ -69,9 +69,9 @@ yogurt.StokAdedi = 150;
 
 
 string secim = "";
-while (secim != "7")
+while (secim != "8")
 {
-    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Ürün Özeti 7-) Çıkış");
+    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Ürün Özeti 7-) Kategori Özeti 8-) Çıkış");
     secim = Console.ReadLine();
     if (secim == "1")
     {
@@ -161,6 +161,11 @@ while (secim != "7")
     }
 
     else if (secim == "7")
+    {
+        urunServisi.KategoriOzeti();
+    }
+
+    else if (secim == "8")
     {
         Console.WriteLine("Çıkış yapılıyor...");
     }
