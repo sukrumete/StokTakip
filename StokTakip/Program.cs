@@ -69,9 +69,9 @@ yogurt.StokAdedi = 150;
 
 
 string secim = "";
-while (secim != "8")
+while (secim != "9")
 {
-    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Ürün Özeti 7-) Kategori Özeti 8-) Çıkış");
+    Console.WriteLine("Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Ürün Özeti 7-) Kategori Özeti 8-) Kategori Ekle 9-) Çıkış");
     secim = Console.ReadLine();
     if (secim == "1")
     {
@@ -167,6 +167,34 @@ while (secim != "8")
 
     else if (secim == "8")
     {
+
+        Console.WriteLine("Yeni Kategori Adı:");
+        string yeniKategoriAd = Console.ReadLine();
+        bool kategoriVarMi = kategoriler.Any(kategori => kategori.Ad.Trim().ToLower() == yeniKategoriAd.Trim().ToLower());
+        if (kategoriVarMi)
+        {
+            Console.WriteLine("Bu İsimde Kategori Mevcut");
+            continue;
+        }
+        Kategori yeniKategori = new Kategori();
+        yeniKategori.Ad = yeniKategoriAd;
+        try
+        {
+
+ 
+            db.Kategoriler.Add(yeniKategori);
+            db.SaveChanges();
+            kategoriler.Add(yeniKategori);
+            Console.WriteLine("Yeni Kategori Eklendi: " + yeniKategori.Ad);
+        }
+        catch
+        {
+            Console.WriteLine("Kategori eklenirken veritabanı hatası oluştu");
+        }
+    }
+
+    else if (secim == "9")
+    {
         Console.WriteLine("Çıkış yapılıyor...");
     }
     else
@@ -174,6 +202,9 @@ while (secim != "8")
         Console.WriteLine("Geçersiz seçim");
     }
 }
+ 
+
+
 
 
 
@@ -231,8 +262,8 @@ while (secim != "8")
 //}
 
 
-var adlar = urunler.Select(urun => urun.Ad);
-foreach (string ad in adlar)
-{
-    Console.WriteLine("Ürün Adı: " + ad);
-}
+//var adlar = urunler.Select(urun => urun.Ad);
+//foreach (string ad in adlar)
+//{
+//    Console.WriteLine("Ürün Adı: " + ad);
+//}
