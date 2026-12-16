@@ -1,6 +1,6 @@
 # Stok Takip 📦
 
-C# ile yazılmış basit bir konsol stok takip uygulaması. C# öğrenme sürecimdeki beşinci projem. Ürünleri bir SQL Server veritabanında tutuyor (Entity Framework Core ile), listeliyor, ada göre arıyor (büyük / küçük harf ve boşluk fark etmiyor, ürün adının bir parçası yazılsa da buluyor), stok adedini güncelliyor, yeni ürün ekliyor, ürün siliyor, bir ürün özeti ve bir kategori özeti gösteriyor. Her ürün bir kategoriye bağlı (`Kategoriler` tablosu) ve liste kategori adını da gösteriyor. Yapılan her değişiklik veritabanına kaydedildiği için program kapanıp açılınca da duruyor. Veritabanına ulaşılamazsa program çökmek yerine hata mesajı veriyor (`try-catch`). Menü seçenekleri ayrı metotlara bölünmüş durumda ve bu metotlar ayrı bir sınıfta (`UrunServisi`) duruyor. Proje iki aşamada ilerledi: Aşama 1'de veritabanı olmadan listeyle çalıştım, Aşama 2'de aynı projeyi EF Core ve SQL Server ile kalıcı hâle getirdim. Sonradan LINQ'nun `Count`, `Any` ve `Select` konularını öğrenip aynı isimde ürün eklenmesini engelleyen bir kontrol ve bir "Ürün özeti" menüsü ekledim. Daha sonra `string` işlemlerini (`ToLower`, `Trim`, `Contains`) ve iki tablo arasındaki ilişkiyi (Kategori, `Include`) öğrenip projeye ekledim. En son ürün eklerken kontrolleri her sorunun hemen altına aldım ve `Dictionary` ile bir "Kategori özeti" menüsü ekledim.
+C# ile yazılmış basit bir konsol stok takip uygulaması. C# öğrenme sürecimdeki beşinci projem. Ürünleri bir SQL Server veritabanında tutuyor (Entity Framework Core ile), listeliyor, ada göre arıyor (büyük / küçük harf ve boşluk fark etmiyor, ürün adının bir parçası yazılsa da buluyor), stok adedini güncelliyor, yeni ürün ekliyor, ürün siliyor, bir ürün özeti ve bir kategori özeti gösteriyor, menüden yeni kategori ekleyebiliyor. Her ürün bir kategoriye bağlı (`Kategoriler` tablosu) ve liste kategori adını da gösteriyor. Yapılan her değişiklik veritabanına kaydedildiği için program kapanıp açılınca da duruyor. Veritabanına ulaşılamazsa program çökmek yerine hata mesajı veriyor (`try-catch`). Menü seçenekleri ayrı metotlara bölünmüş durumda ve bu metotlar ayrı bir sınıfta (`UrunServisi`) duruyor. Proje iki aşamada ilerledi: Aşama 1'de veritabanı olmadan listeyle çalıştım, Aşama 2'de aynı projeyi EF Core ve SQL Server ile kalıcı hâle getirdim. Sonradan LINQ'nun `Count`, `Any` ve `Select` konularını öğrenip aynı isimde ürün eklenmesini engelleyen bir kontrol ve bir "Ürün özeti" menüsü ekledim. Daha sonra `string` işlemlerini (`ToLower`, `Trim`, `Contains`) ve iki tablo arasındaki ilişkiyi (Kategori, `Include`) öğrenip projeye ekledim. Sonra ürün eklerken kontrolleri her sorunun hemen altına aldım ve `Dictionary` ile bir "Kategori özeti" menüsü ekledim. En son `Urun` ve `Kategori` için ortak bir temel sınıf yazarak mirası (`BaseEntity`) öğrendim ve menüden kategori eklemeyi (Kategori ekle) yaptım.
 
 ## Ne yapıyor?
 
@@ -13,13 +13,14 @@ Program açılınca ürünleri ve kategorileri veritabanından okur ve bir menü
 - **Ürün sil:** Silinecek ürünün adı yazılır (büyük / küçük harf ve boşluk fark etmez, tam ad gerekir), bulunursa veritabanından ve listeden silinir. Bulunamazsa "Bulunamadı" der. Veritabanı hatası olursa "Ürün silinirken veritabanı hatası oluştu" der
 - **Ürün özeti:** Toplam ürün sayısını, stoğu 100 ve altında olan ürünlerin sayısını ve bu ürünlerin adlarını stok adetleriyle birlikte gösterir
 - **Kategori özeti:** Her kategoride kaç ürün olduğunu gösterir (`Kategori: Meyve - Ürün Sayısı: 4` biçiminde). Sadece ürünü olan kategoriler görünür
+- **Kategori ekle:** Yeni kategorinin adı sorulur. Aynı isimde bir kategori varsa (büyük / küçük harf ve boşluk fark etmeden: `İçecek` varken `içecek` yazılsa da) "Bu İsimde Kategori Mevcut" der ve menüye döner. Yoksa kategori veritabanına kaydedilir, kategori listesine de eklenir ve "Yeni Kategori Eklendi: ..." der. Veritabanı hatası olursa "Kategori eklenirken veritabanı hatası oluştu" der
 - **Çıkış:** "Çıkış yapılıyor..." yazıp programı bitirir
 
 Menüde olmayan bir seçim yazılırsa "Geçersiz seçim" der ve menüye döner.
 
-İlk dört ürünü (Süt, Ekmek, Peynir, Yoğurt: ad, marka, fiyat ve stok adedi) ilk seferde koddan ekleyip veritabanına kaydettim. Üç kategoriyi (Süt Ürünleri, Meyve, Unlu Mamülleri) de koddan ekledim ve ürünleri kategorilere koddan bağladım, bu satırları sonra sildim. Sonrasında ürünleri menüden ekledim ve sildim.
+İlk dört ürünü (Süt, Ekmek, Peynir, Yoğurt: ad, marka, fiyat ve stok adedi) ilk seferde koddan ekleyip veritabanına kaydettim. Üç kategoriyi (Süt Ürünleri, Meyve, Unlu Mamülleri) de koddan ekledim ve ürünleri kategorilere koddan bağladım, bu satırları sonra sildim. Sonrasında ürünleri menüden ekledim ve sildim. `İçecek` kategorisini ise menüden (Kategori ekle) ekledim.
 
-Not: Aşağıdaki örnek çıktıların bir kısmı özellikler eklenmeden önce alındı, bu yüzden bugünkü programdan farklılar: ilk örneklerde menüde 6 numara çıkıştı (şimdi 6 Ürün özeti, 7 Kategori özeti, 8 Çıkış), listede kategori adı yoktu, ürün eklemede kategori sorulmuyordu ve hatalı girişte tek bir mesaj ("Geçersiz fiyat veya stok adedi") çıkıyordu (şimdi her soru için ayrı mesaj çıkıyor ve program hemen menüye dönüyor). "Aynı isim" örneği 7 seçenekli menüyle ve kontroller sorulardan hemen sonraya alınmadan önce alındı, mesajı ve sırası artık farklı. "Ürün özeti", "kategorili liste" ve "kategori özeti" örnekleri yeni menüyle alındı.
+Not: Aşağıdaki örnek çıktıların bir kısmı özellikler eklenmeden önce alındı, bu yüzden bugünkü programdan farklılar: ilk örneklerde menüde 6 numara çıkıştı (şimdi 6 Ürün özeti, 7 Kategori özeti, 8 Kategori ekle, 9 Çıkış), listede kategori adı yoktu, ürün eklemede kategori sorulmuyordu ve hatalı girişte tek bir mesaj ("Geçersiz fiyat veya stok adedi") çıkıyordu (şimdi her soru için ayrı mesaj çıkıyor ve program hemen menüye dönüyor). "Aynı isim" örneği 7 seçenekli menüyle ve kontroller sorulardan hemen sonraya alınmadan önce alındı, mesajı ve sırası artık farklı. "Ürün özeti" ve "kategorili liste" örnekleri yeni menüyle alındı. "Kategori özeti" örneği 8 seçenekli menüyle alındı (çıkış 8'di, Kategori ekle henüz yoktu). "Kategori ekle" örneği güncel menüyle alındı.
 
 ```
 Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Çıkış
@@ -127,7 +128,7 @@ Peynir - 50,50 - 120 - Süt Ürünleri
 Muz - 100,00 - 300 - Meyve
 ```
 
-Kategori özeti örnek çıktısı (güncel hâl, 7 ürün):
+Kategori özeti örnek çıktısı (8 seçenekli menü, 7 ürün):
 
 ```
 Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Ürün Özeti 7-) Kategori Özeti 8-) Çıkış
@@ -137,13 +138,30 @@ Kategori: Unlu Mamülleri - Ürün Sayısı: 1
 Kategori: Meyve - Ürün Sayısı: 4
 ```
 
+Kategori ekleme örnek çıktısı (güncel hâl, 9 seçenekli menü). İkinci denemede `içecek` küçük harfle yazıldı, ama `İçecek` zaten olduğu için eklenmedi:
+
+```
+Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Ürün Özeti 7-) Kategori Özeti 8-) Kategori Ekle 9-) Çıkış
+8
+Yeni Kategori Adı:
+İçecek
+Yeni Kategori Eklendi: İçecek
+Lütfen Seçiniz: 1-) Ürünleri Listele, 2-) Ürün Ara, 3-) Stok Güncelle 4-) Ürün Ekle 5-) Ürün Silme 6-) Ürün Özeti 7-) Kategori Özeti 8-) Kategori Ekle 9-) Çıkış
+8
+Yeni Kategori Adı:
+içecek
+Bu İsimde Kategori Mevcut
+```
+
+Programı kapatıp açınca `İçecek` kategorisi menü 4'teki kategori listesinde duruyor ve bu kategoriyle eklediğim `Su` ürünü listede (`Su - 10,00 - 1000 - İçecek`) yerinde kalıyor, çünkü kategori de veritabanına yazılıyor.
+
 ## LINQ denemeleri
 
 Projenin ilk yarısında listeyi LINQ ile sorguladım: `Where` (süzme), `OrderBy` / `OrderByDescending` (sıralama), `Sum` (toplama), `FirstOrDefault` (tek ürün bulma, boş gelirse kontrol) ve `GroupBy` (markaya göre gruplama). Bu denemeler çalıştı ama menüye bağlı değil: `Program.cs` içinde yorum satırı olarak duruyor.
 
-Sonradan üç konu daha öğrendim: `Count` (şarta uyanları saymak), `Any` (şarta uyan en az bir ürün var mı) ve `Select` (her üründen sadece bir parçayı almak). Bunları önce `Program.cs`'in altındaki deneme alanında denedim, sonra bir kısmını projeye bağladım. Şu an menüde ve `UrunServisi` içinde şunlar kullanılıyor: `FirstOrDefault` (arama, stok güncelleme ve silme), `Any` (ürün eklerken aynı isim kontrolü ve kategori numarasının listede olup olmadığı), `Count` ve `Where` (ürün özeti). `Select`'i projeye bağlamadım: özette hem adı hem stoğu göstermek istediğim için tam ürünü gezmek yetti, sadece ad gerekmedi. `Select` denemesi `Program.cs`'in altında duruyor ve menüden çıkınca çalışıyor.
+Sonradan üç konu daha öğrendim: `Count` (şarta uyanları saymak), `Any` (şarta uyan en az bir ürün var mı) ve `Select` (her üründen sadece bir parçayı almak). Bunları önce `Program.cs`'in altındaki deneme alanında denedim, sonra bir kısmını projeye bağladım. Şu an menüde ve `UrunServisi` içinde şunlar kullanılıyor: `FirstOrDefault` (arama, stok güncelleme ve silme), `Any` (ürün eklerken aynı isim kontrolü, kategori numarasının listede olup olmadığı ve kategori eklerken aynı isim kontrolü), `Count` ve `Where` (ürün özeti). `Select`'i projeye bağlamadım: özette hem adı hem stoğu göstermek istediğim için tam ürünü gezmek yetti, sadece ad gerekmedi. `Select` denemesi `Program.cs`'in altında yorum satırı olarak duruyor (önceden menüden çıkınca çalışıp ürün adlarını yazdırıyordu, onu yorum satırı yaptım).
 
-En son `Dictionary` (etiket ve değer ikilisi) öğrendim ve "Kategori özeti" menüsünde kullandım: kategori adı etiket, o kategorideki ürün sayısı değer. `ContainsKey` ile kategorinin sözlükte olup olmadığına bakıp yoksa 1 yazıyor, varsa `++` ile artırıyor, sonra `foreach` ile `.Key` ve `.Value` yazdırıyor.
+`Dictionary` (etiket ve değer ikilisi) "Kategori özeti" menüsünde kullanılıyor: kategori adı etiket, o kategorideki ürün sayısı değer. `ContainsKey` ile kategorinin sözlükte olup olmadığına bakıp yoksa 1 yazıyor, varsa `++` ile artırıyor, sonra `foreach` ile `.Key` ve `.Value` yazdırıyor.
 
 ## Kullanılanlar
 
@@ -152,15 +170,17 @@ En son `Dictionary` (etiket ve değer ikilisi) öğrendim ve "Kategori özeti" m
 - LINQ
 - `string` işlemleri: `ToLower()`, `Trim()`, `Contains()`
 - `Dictionary<string, int>` (kategori özeti)
+- Miras (inheritance): `Urun` ve `Kategori`, ortak `Id` ve `Ad` taşıyan `BaseEntity` sınıfından türüyor
 - Entity Framework Core 10.0.15 (`Microsoft.EntityFrameworkCore.SqlServer` ve `Microsoft.EntityFrameworkCore.Tools`), iki tablo arası ilişki ve `Include`
 - SQL Server (veritabanını SSMS ile kontrol ettim)
 
 ## Dosyalar
 
-- `Program.cs`: veritabanından ürünleri (kategorileriyle birlikte, `Include` ile) ve kategorileri okumak (açılıştaki `try-catch` ile), `UrunServisi`'ni oluşturmak ve menü döngüsü. Menüde sorular sorulur, her cevap sorusunun hemen altında kontrol edilir (`TryParse`, `Any`, `Count == 0` ve `continue;` ile menüye dönmek), kategori listesi gösterilir, işi `UrunServisi`'ne yaptırılır
+- `Program.cs`: veritabanından ürünleri (kategorileriyle birlikte, `Include` ile) ve kategorileri okumak (açılıştaki `try-catch` ile), `UrunServisi`'ni oluşturmak ve menü döngüsü. Menüde sorular sorulur, her cevap sorusunun hemen altında kontrol edilir (`TryParse`, `Any`, `Count == 0` ve `continue;` ile menüye dönmek), kategori listesi gösterilir, işi `UrunServisi`'ne yaptırılır. Kategori ekleme (menü 8) kodu da bu dosyada, kendi `try-catch`'iyle birlikte duruyor
 - `UrunServisi.cs`: menü seçeneklerinin yedi metodu (`UrunleriListele`, `UrunleriAra`, `StokGuncelle`, `UrunEkle`, `UrunSil`, `UrunOzeti`, `KategoriOzeti`) ve içlerindeki veritabanı `try-catch` blokları. Sınıf `db` ve `urunler` kutularını dışarıdan alıp kendi içinde (`_db`, `_urunler`) saklıyor
-- `Urun.cs`: bir ürünün bilgileri (Id, Ad, Marka, Fiyat, StokAdedi, KategoriId ve ürünün kategorisine ulaşan `Kategori` özelliği)
-- `Kategori.cs`: bir kategorinin bilgileri (Id, Ad)
+- `BaseEntity.cs`: `Urun` ve `Kategori`'nin ortak özelliklerini (Id, Ad) tutan temel sınıf
+- `Urun.cs`: bir ürünün bilgileri. `BaseEntity`'den miras alıyor (Id ve Ad oradan geliyor), kendi özellikleri Marka, Fiyat, StokAdedi, KategoriId ve ürünün kategorisine ulaşan `Kategori` özelliği
+- `Kategori.cs`: bir kategori. `BaseEntity`'den miras alıyor, kendi içinde ek özellik yok (Id ve Ad `BaseEntity`'den geliyor)
 - `StokDbContext.cs`: programla veritabanı arasındaki bağlantı (hangi tabloları yöneteceği, `Urunler` ve `Kategoriler`, ve veritabanının adresi)
 - `Migrations` klasörü: EF Core'un veritabanı tablolarını oluşturan ve değiştiren plan dosyaları
 
@@ -174,19 +194,19 @@ Gereksinimler: .NET 10 ve bilgisayarda çalışan bir SQL Server (`localhost`).
 
 Dikkat: Bağlantı adresi `StokDbContext.cs` içine yazılı (`Server=localhost;Database=StokTakipDb;Trusted_Connection=True;...`, Windows hesabıyla giriş). SQL Server'ınız farklıysa orayı değiştirmeniz gerekir. Adres yanlışsa program açılışta "Veritabanı bağlantısı kurulamadı" der ve kapanır.
 
-Projeyi yeni kurarsanız tablolar **boş** gelir. Kategoriler menüden eklenemiyor, üç kategoriyi koddan ekleyip o satırları sildim. Kategori listesi boşken ürün eklenemez (program "Kategori bulunamadı. Lütfen önce kategori ekleyin." der). Bu yüzden yeni kurulumda önce kodla en az bir kategori eklemek gerekir: `Program.cs`'te `new Kategori()`, `Ad` değeri, `db.Kategoriler.Add(...)` ve `db.SaveChanges()` satırlarını bir kere çalıştırıp tekrar silmek yeterli (yoksa her çalıştırmada aynı kategori tekrar eklenir). `Program.cs`'te ilk dört ürünü koddan ekleyen satırlar (`db.Urunler.Add(...)` ve `db.SaveChanges()`) yorum satırı olarak duruyor, aynı şekilde bir kere açıp çalıştırıp tekrar yorum yapmak gerekir. Ürünler menüden de eklenebilir.
+Projeyi yeni kurarsanız tablolar **boş** gelir. Kategori listesi boşken ürün eklenemez (program "Kategori bulunamadı. Lütfen önce kategori ekleyin." der). Önce menüden `8 - Kategori Ekle` ile en az bir kategori ekleyin, sonra `4 - Ürün Ekle` ile ürünleri ekleyin. `Program.cs`'te ilk dört ürünü koddan ekleyen satırlar (`db.Urunler.Add(...)` ve `db.SaveChanges()`) yorum satırı olarak duruyor, açmanıza gerek yok.
 
 ## Nasıl çalıştım?
 
-Bu projeyi yapay zekâ ile soru-cevap şeklinde ilerleyerek yaptım. Yapay zekâ bana sorular sordu, ipuçları verdi ve kavramları benzetmelerle (kurabiye kalıbı, tepsi, koli, zarf, sepet ve kasa, kapı görevlisi, depo, oda, tarif kartı, garson ve mutfak, market rafı, öğrenci kartı, kütüphane rafı, kargo takip numarası) açıkladı.
+Bu projeyi yapay zekâ ile soru-cevap şeklinde ilerleyerek yaptım. Yapay zekâ bana sorular sordu, ipuçları verdi ve kavramları benzetmelerle (kurabiye kalıbı, tepsi, koli, zarf, sepet ve kasa, kapı görevlisi, depo, oda, tarif kartı, garson ve mutfak, market rafı, öğrenci kartı, kütüphane rafı, kargo takip numarası, iki dükkânın kapısındaki aynı numara tabelası) açıkladı.
 
-Kod satırlarını kendim yazdım. Takıldığım yerde ipucu istedim, hatalarımın nedenini sordum. Bazı yerlerde çözümü, bazı yerlerde de cevabı neredeyse veren ipuçlarını yapay zekâ verdi (örneğin `OrderByDescending` ve `Remove` adlarını bir ipucunda doğrudan söyledi, menü 4'ün metodunun içini de kod bloğu olarak verdi, `Include` satırını da neredeyse hazır bir kalıp olarak verdi, ben tek boşluğu doldurdum, `Dictionary`'de `ContainsKey` komutunu ve `++` satırını ipucuyla gösterdi).
+Kod satırlarını kendim yazdım. Takıldığım yerde ipucu istedim, hatalarımın nedenini sordum. Bazı yerlerde çözümü, bazı yerlerde de cevabı neredeyse veren ipuçlarını yapay zekâ verdi (örneğin `OrderByDescending` ve `Remove` adlarını bir ipucunda doğrudan söyledi, menü 4'ün metodunun içini de kod bloğu olarak verdi, `Include` satırını da neredeyse hazır bir kalıp olarak verdi, ben tek boşluğu doldurdum, `Dictionary`'de `ContainsKey` komutunu ve `++` satırını ipucuyla gösterdi, `BaseEntity` sınıfının adını verdi).
 
 Aşama 1'de anlamadığım kodu yapıştırmadım. Aşama 2'de ise bazı kalıpları (`OnConfiguring`, bağlantı adresi, migration komutları, `try-catch` iskeleti, `UrunServisi`'nin constructor satırı) yapay zekâ hazır olarak verdi, ben yazıp çalıştırdım ve bunların mantığı bende hâlâ tam oturmadı. Her değişiklikten sonra programı kendim çalıştırıp test ettim.
 
 Kodu bloklara bölüp yapay zekâ yardımıyla satır satır okuyarak gözden geçirdim. Ayrıntısı GELISIM.md'de.
 
-Her adımdan sonra commit attım. Nerede kendim bulduğumu, nerede yardım aldığımı sürüm sürüm `GELISIM.md` dosyasında yazdım.
+Her adımdan sonra commit attım (bir yerde kategori ekleme kodu `Select` denemesini kaldıran commit'in içine girdi, ayrı commit atmayı unuttum). Nerede kendim bulduğumu, nerede yardım aldığımı sürüm sürüm `GELISIM.md` dosyasında yazdım.
 
 ## Yapay zekâ yardımı
 
@@ -214,15 +234,17 @@ Bu projede Claude (yapay zekâ) ile birlikte çalıştım. Dökümü şöyle:
 - Tablolar arası ilişkiyi (Kategori) önerdi ve market rafı, öğrenci kartı ve kütüphane rafı benzetmeleriyle anlattı: ürünün üstünde raf numarası (`KategoriId`) durur, `Kategori` ayrı bir sınıf ve tablodur. `Kategori`'yi `Urun`'un içine yazdığımı, `KategoriId`'yi `string` yaptığımı ve `Kategori` sınıfına koyduğumu, ürünün kendi `Id`'si ile `KategoriId`'yi karıştırdığımı (Ekmek'e 2 yazmam) fark ettirdi. Migration komutlarını verdi, ilk `Add-Migration`'daki kırmızı hata için `-Verbose` önerdi, komutların tek tek yazılması gerektiğini söyledi. `Kategori Kategori` özelliğinin yabancı anahtar (foreign key) kuralı getirdiğini anlattı. `Include`'ı ve neden gerektiğini (kargo takip numarası benzetmesiyle) anlattı, satırın neredeyse hazır kalıbını verdi. Menü 4'te kategori seçtirmek için iki yol (numara ya da isim) sundu, kategori listesini okuma ve `foreach` ile gösterme kalıplarını boşluk doldurma olarak verdi. `kategoriVarMi` satırında yanlış listeyi (`urunler`) ve yanlış adı (`urunVarMi`) kullandığımı fark ettirdi.
 - Ürün eklerken kontrolleri sorulardan hemen sonraya alma fikrini söyledi. Aynı isim kontrolü için `UrunServisi.cs`'teki satıra bakmamı söyledi. Menü döngüsünde `return;` yazarsam bütün programın biteceğini, menüye dönmek için `continue;` gerektiğini anlattı. `!` (değil) işaretini ve `||` kullanımını gösterdi, `!kategoriler` ve `!kategoriler.Count()` yazdığımda `!`'in sadece `bool` değerlere uygulanabildiğini söyledi ve `kategoriler.Count == 0` için boşluk doldurma ipucu verdi. Her kontrol öne alınınca büyük `if / else`'in gereksiz kaldığını fark ettirdi, `UrunEkle` çağrısını da silmiş olduğumu fark ettirip geri yazdırdı.
 - `Dictionary`'yi anlattı: etiket ve değer mantığını, "her kategoride kaç ürün var" için hangi türlerin gerektiğini (`<string, int>`) sorularla buldurdu. `ContainsKey` komutunu ipucuyla gösterdi, "yoksa 1 yaz, varsa 1 artır" mantığını ve `else` kolunda `++` ipucunu verdi, `foreach`'te `.Value` için ipucu verdi.
+- Mirası anlattı: ortak özellikleri (`Id` ve `Ad`) tek bir temel sınıfta tutma fikrini iki dükkânın kapısındaki aynı numara tabelası benzetmesiyle gösterdi. `Urun.cs` ve `Kategori.cs`'e bakıp ortak özellikleri bulmamı istedi. Temel sınıfın adını (`BaseEntity`) verdi ve anlamını açıkladı (Base temel, Entity EF Core'da tablosu olan sınıf, ad zorunlu değil). Yeni dosyayı Solution'a değil projeye eklemem gerektiğini söyledi. `:` işaretini `StokDbContext : DbContext` satırına bakarak hatırlattı. Özellik adının projedeki gibi `Ad` olması gerektiğini (ben `Name` yazmıştım), `StokDbContext.cs`'in sonunda fazladan ikinci bir `StokDbContext` sınıfı olduğunu ve `Kategori`'deki `Id` ve `Ad` satırlarının silinmesi gerektiğini fark ettirdi.
+- Menüden kategori ekleme fikrini önerdi. Aynı isim kontrolü için `urunVarMi` satırına bakmamı söyledi. `yeniKategori.Ad = ...` satırı için kalıbın nerede olduğunu gösterdi. Tepsiye ekleme satırını (`kategoriler.Add(yeniKategori);`) unuttuğumu ve neden gerektiğini hatırlattı. `try`'ın içinde sadece veritabanına giden satırların olması gerektiğini söyledi (soruları, kontrolü ve `Ad` atamasını ilk yazışta `try`'ın içine almıştım). `try-catch`'i önce `UrunServisi.cs`'e yazılacakmış gibi yönlendirdi, menü 8'in kodu `Program.cs`'te olduğu için orada yazmam gerektiğini ben fark ettirdim, sonra yapay zekâ düzeltti. Menü yazısındaki çıkış numarasının kayacağını hatırlattı. Menüden çıkınca çalışan `Select` denemesinin hangi satırlar olduğunu gösterdi, yorum satırı yapmayı ben yaptım.
 - Çalışma notlarının ve bu README'nin ilk taslağının yazılmasına yardım etti.
 
 **Benim yaptığım:**
 
-- `Urun` sınıfını ve özelliklerini, `Program.cs` ve `UrunServisi.cs` içindeki bütün kod satırlarını kendim yazdım (ürünleri eklemek, menü, listeleme, arama, stok güncelleme, ürün ekleme, ürün silme, `try-catch` blokları, metotlar).
+- `Urun` sınıfını ve özelliklerini, `Program.cs` ve `UrunServisi.cs` içindeki bütün kod satırlarını kendim yazdım (ürünleri eklemek, menü, listeleme, arama, stok güncelleme, ürün ekleme, ürün silme, kategori ekleme, `try-catch` blokları, metotlar).
 - Ürün için hangi bilgileri tutacağımı (Ad, Marka, Fiyat, StokAdedi) kendim düşündüm.
 - LINQ satırlarındaki şartları (`urun.Fiyat > 20`, `urun.StokAdedi < 100`, `urun.Ad == "Peynir"`), `foreach` döngülerini, `FirstOrDefault` sonrası `if (... != null)` / `else` kontrolünü kendim yazdım.
-- Menüde hangi seçeneklerin olacağına karar verdim: listele, ara, stok güncelle, çıkış kendi seçimimdi, ürün eklemeyi yapay zekâ önerdi ve kabul ettim, ürün silmeyi ben istedim. Çıkış yazınca kullanıcının bunu görmesi gerektiğini ve listede stoğun da görünmesi gerektiğini kendim fark ettim.
-- `while` şartını (`secim != "8"`), `if / else if / else` zincirini, ürün arama, stok güncelleme, ürün ekleme ve ürün silme bloklarını yazdım. Ürün ekleme formundaki soruları, `TryParse` satırlarını, kartın özelliklerine değer atamayı ve `db.Urunler.Add` / `SaveChanges` satırlarını yazdım. Silmede `db.Urunler.Remove`, `urunler.Remove` ve `SaveChanges` satırlarını yazdım.
+- Menüde hangi seçeneklerin olacağına karar verdim: listele, ara, stok güncelle, çıkış kendi seçimimdi, ürün eklemeyi yapay zekâ önerdi ve kabul ettim, ürün silmeyi ben istedim, kategori eklemeyi yapay zekâ önerdi ve kabul ettim. Çıkış yazınca kullanıcının bunu görmesi gerektiğini ve listede stoğun da görünmesi gerektiğini kendim fark ettim.
+- `while` şartını (`secim != "9"`), `if / else if / else` zincirini, ürün arama, stok güncelleme, ürün ekleme ve ürün silme bloklarını yazdım. Ürün ekleme formundaki soruları, `TryParse` satırlarını, kartın özelliklerine değer atamayı ve `db.Urunler.Add` / `SaveChanges` satırlarını yazdım. Silmede `db.Urunler.Remove`, `urunler.Remove` ve `SaveChanges` satırlarını yazdım.
 - `StokDbContext` sınıfını ve `using` satırını yazdım, `Urun`'a `Id` özelliğini ekledim. `db.Urunler.Add(...)` satırını `urunler.Add(...)` kalıbına bakarak ve `ToList()` ile okuma satırını yazdım (`ToList()` adını yapay zekâ söyledi). Stok güncellemedeki `db.SaveChanges();` satırını yapay zekânın boşluk doldurma ipucuyla yazdım ve doğru yere koydum. SSMS'te tabloyu ve ürünleri kontrol ettim. Ürün ekleme satırlarını çalıştırmadan yorum yapınca tabloya girmediklerini kendim fark ettim.
 - Menü 4 ve menü 3'ün `try-catch`'ini ilk denemede doğru yazdım (menü 5'te öğrendiğim kalıbı uyguladım), menü 5'te ipuçlarıyla düzelttim. Açılıştaki `try-catch`'i iskelet ve boşluk doldurma ipuçlarıyla yazdım, `catch` mesajını ve `return;` satırını ben yazdım. Ekleme ve silmede sırayı (önce `SaveChanges`, sonra liste) kendim düzelttim. `localhostt` testini yapıp geri aldım. Menü 3'te `eskiStok` kutusunu ve doldurma satırını ipucuyla yazdım, `catch` içindeki geri koyma satırını (`bulunanUrun.StokAdedi = eskiStok;`) boşluk doldurma ipucuyla yazdım.
 - Menü 1'in metodunu ve çağrısını ipuçlarıyla (`public` hatası ve `foreach` içinin eksik kopyalanması dahil) yazdım. Menü 2, 3 ve 5'in metotlarını parametreleriyle (`string aranacakUrun` gibi) ve menüdeki çağrılarıyla kendim yazdım. Menü 4'te metodu yazarken karıştım (neyin menüde neyin metotta kalacağı), yapay zekâ ayırmama yardım etti, parametre adlarını düzeltmeyi ve çağrıyı `if / else`'in içine geri koymayı ben yaptım.
@@ -233,8 +255,10 @@ Bu projede Claude (yapay zekâ) ile birlikte çalıştım. Dökümü şöyle:
 - Aramayı, aynı isim kontrolünü, stok güncellemeyi ve silmeyi `Trim().ToLower()` ile büyük / küçük harf ve boşluğa duyarsız yaptım: arama satırını (`urun.Ad.Trim().ToLower().Contains(aranacakUrun.Trim().ToLower())`) ipuçlarıyla yazdım. Aynı isim kontrolünü ilk denemede doğru yazdım. Stok güncelleme ve silmede aynı değişikliği yapay zekâ söylemeden önce kendim yaptım. Arama için `Contains`, aynı mı kontrolü için `==` kalması gerektiğini örnekle öğrendim. Güncelleme ve silmeyi kapatıp açarak test ettim (silmeyi gerçek ürünlerle denememek için `DENEME` adlı bir ürünle).
 - `Kategori` sınıfını ayrı dosyada yazdım (ilk denemelerimde yanlış yere ve yanlış türle yazmıştım, düzelttim). `Urun`'a `KategoriId` ve `Kategori` özelliklerini ve `StokDbContext`'e `Kategoriler` satırını yazdım. Migration komutlarını (yapay zekâ verdi) çalıştırdım, SSMS'te tabloları kontrol ettim. Üç kategoriyi ve altı ürünün `KategoriId` atamalarını koddan yazdım (yanlış özellik, yanlış tür ve yanlış numara hatalarımı düzelttim) ve SSMS'te doğruladım. `Include` satırındaki boşluğu doldurdum. Listede kategori adını gösterdim. Menü 4'te kategori listesini `foreach` ile gösterdim (iki boşluğu ben doldurdum), kategori numarasını `TryParse` ile çevirdim, `UrunEkle`'ye parametreyi ekledim, `Any` ile `kategoriVarMi` kontrolünü ve hata mesajını yazdım. Portakal'ı ekleyip kapatıp açarak test ettim, geçersiz kategori girişlerini (`99`, `abc`, `132dasdas`) denedim.
 - Ürün eklerken ad, fiyat, stok ve kategori kontrollerini sorularının hemen altına yazdım (`continue;` ile menüye dönmek). Aynı isim kontrolünü `UrunServisi.cs`'teki satıra bakarak menüye uyarladım. Artık gereksiz kalan büyük `if / else`'i sildim, silerken `UrunEkle` çağrısını da silmiştim, boşluk doldurma ipucuyla geri yazdım. Geçersiz fiyat, stok ve kategori girişlerini ve geçerli kategoriyle ürün eklemeyi (kapatıp açarak) test ettim, menü 3'te `abc` testini de yaptım, yanlış yazdığım `Portakal` ürününü düzelttim.
-- `KategoriOzeti` metodunu yazdım: `Dictionary<string, int>` türünü, `if (!kategoriSayilari.ContainsKey(...))` kalıbını (boşluk doldurma ve ipuçlarıyla), ilk ürünü `= 1` ile saymayı ve `foreach` ile `.Key` ve `.Value` yazdırmayı. `++` satırını ipucuyla tamamladım. Menüye bağladım (7 Kategori özeti, çıkış 8) ve çıktıyı ürün listesiyle karşılaştırıp kontrol ettim.
-- Programı farklı girdilerle (olan ürün, olmayan ürün, geçersiz seçim, harf girişi, geçersiz fiyat ve stok, geçersiz kategori, ürün ekleme, ürün silme, bağlantıyı bozmak, çıkış, programı kapatıp açmak, aynı isimde ürün eklemek, büyük / küçük harf ve boşluklu yazılar, kısmi arama, ürün özeti, kategori özeti) kendim test ettim. Her adımdan sonra commit attım.
+- `KategoriOzeti` metodunu yazdım: `Dictionary<string, int>` türünü, `if (!kategoriSayilari.ContainsKey(...))` kalıbını (boşluk doldurma ve ipuçlarıyla), ilk ürünü `= 1` ile saymayı ve `foreach` ile `.Key` ve `.Value` yazdırmayı. `++` satırını ipucuyla tamamladım. Menüye bağladım (7 Kategori özeti) ve çıktıyı ürün listesiyle karşılaştırıp kontrol ettim.
+- Mirası uyguladım: `BaseEntity.cs` dosyasını projeye ekledim (ilk denemede yanlış yere, Solution'a sağ tıklamıştım), `Id` satırını `Urun.cs`'e bakarak yazdım, `Ad` satırını ipucuyla düzelttim (ilk denemede türsüz ve adsız, sonra `Name` yazmıştım). `Kategori` ve `Urun` sınıf başlıklarını `: BaseEntity` yaptım, ikisindeki tekrarlanan `Id` ve `Ad` satırlarını sildim, `StokDbContext.cs`'teki fazladan sınıfı sildim. Menü 1, menü 7, ürün ekleme ve silme ile kapatıp açma testlerini yaptım (veritabanı tablolarında değişiklik olmadı, migration gerekmedi).
+- Kategori ekleme menüsünü (menü 8) yazdım: soruyu, `kategoriVarMi` kontrolünü (`urunVarMi` satırına bakarak, `Trim().ToLower()` ile), `continue;` satırını, `new Kategori()` ve `Ad` atamasını, `db.Kategoriler.Add` ve `SaveChanges` satırlarını, tepsiye ekleme satırını (önce unutmuştum, hatırlatılınca yazdım), `try-catch`'i ve mesajları yazdım. Çıkışı 9'a kaydırdım (menü yazısı, `while` şartı ve çıkış dalı). Yeni kategori ekleme, aynı isimde (küçük harfle) ekleme, yeni kategoriyle ürün ekleme ve programı kapatıp açma testlerini yaptım. Menüden çıkınca çalışan `Select` denemesini yorum satırı yaptım.
+- Programı farklı girdilerle (olan ürün, olmayan ürün, geçersiz seçim, harf girişi, geçersiz fiyat ve stok, geçersiz kategori, ürün ekleme, ürün silme, kategori ekleme, bağlantıyı bozmak, çıkış, programı kapatıp açmak, aynı isimde ürün ve kategori eklemek, büyük / küçük harf ve boşluklu yazılar, kısmi arama, ürün özeti, kategori özeti) kendim test ettim. Her adımdan sonra commit attım.
 
 Yani kavramları ve kalıpları yapay zekâ gösterdi, programı ben yazdım. Birçok yerde ipucu aldım.
 
@@ -246,6 +270,7 @@ Yani kavramları ve kalıpları yapay zekâ gösterdi, programı ben yazdım. Bi
 - **`Count`, `Any` ve `Select`:** `Count(şart)` şarta uyanları sayar (parantezsiz `Count` listenin kendi sayacıdır), `Any(şart)` şarta uyan var mı diye `true` / `false` verir, `Select` her üründen sadece bir parçayı alır. `>` ile `>=` arasındaki fark sınırdaki değeri (örneğin tam 100'ü) sayar ya da saymaz. `=` koymak, `==` karşılaştırmak, `=>` "her ürün için şunu yap" demek
 - **`string` işlemleri:** `ToLower()` büyük harfleri küçültür, `Trim()` baştaki ve sondaki boşlukları siler, komutlar soldan sağa arka arkaya çalışır (`Trim().ToLower()`). `Contains()` büyük yazının üzerinde çağrılır, aranan parça parantezin içine yazılır (`"Peynir".Contains("pey")`). Karşılaştırırken iki tarafı da aynı hâle getirmek gerekir. Arama için `Contains` (kısmi eşleşme), aynı mı kontrolü, güncelleme ve silme için `==` kullanılır (yoksa `Süt Tozu` varken `Süt` eklenemezdi)
 - **`Dictionary`:** etiket (key) ve değer (value) ikilisi tutar, bir şeyi etiketle bulmak ve saymak için kullanılır (`List` ise sırayla gezmek içindir). `Dictionary<string, int>`: etiket yazı (kategori adı), değer sayı (ürün sayısı). `ContainsKey(etiket)` etiketin sözlükte olup olmadığını söyler, `sozluk[etiket] = 1` ile yeni etiket eklenir, `sozluk[etiket]++` ile değer artırılır, `foreach` ile gezerken `.Key` etiketi, `.Value` değeri verir
+- **Miras (inheritance):** birden fazla sınıfta tekrar eden özellikleri tek bir temel sınıfa (`BaseEntity`) koyup diğer sınıfların ondan türemesi (`public class Urun : BaseEntity`). `:` işareti "şundan miras al" demek (`StokDbContext : DbContext` satırındaki `:` ile aynı anlam). Türeyen sınıf temel sınıfın özelliklerini (`Id`, `Ad`) kendi içinde yazmadan kullanır, tekrar eden satırlar silinir. `Base` temel demek, `Entity` EF Core'da veritabanında tablosu olan sınıf demek, ad zorunlu değil, alışkanlık. Veritabanı tabloları değişmediği için migration gerekmedi
 - **null kavramı:** `FirstOrDefault` bulamazsa `null` döner, kontrol etmezsem program çöker
 - **Menü:** `while` ile çıkış seçilene kadar tekrarlamak, `else if` zinciri, `Console.ReadLine()`, yeni menü maddesi eklenince çıkış numarasını üç yerde (menü yazısı, `while` şartı, çıkış dalı) güncellemek
 - **`int.TryParse` ve `decimal.TryParse`** ile güvenli sayı alma ve `Parse` ile farkı, iki şartı `&&` ile birleştirmek
@@ -256,8 +281,8 @@ Yani kavramları ve kalıpları yapay zekâ gösterdi, programı ben yazdım. Bi
 - **Tablolar arası ilişki:** ürün tablosunda sadece kategori numarası (`KategoriId`) durur, kategorinin adı ayrı tabloda (`Kategori`) tutulur. Numara "çok" olan tarafta (`Urun`'da) durur. `Urun`'daki `Kategori Kategori` özelliği veritabanına yabancı anahtar (foreign key) kuralı getirir: `KategoriId` sadece var olan bir kategorinin numarası olabilir. Ürünün kendi `Id`'si ile `KategoriId` farklı şeylerdir
 - **`Include`:** ürünler okunurken bağlı tablonun da yanında getirilmesini söyler. `Include` olmadan `urun.Kategori` boş (`null`) gelir ve `urun.Kategori.Ad` programı çökertir
 - **`Add`, `Remove` ve `SaveChanges`:** ürün sepete eklenir ya da silinmek üzere işaretlenir, `SaveChanges` ile veritabanına kaydedilir. `ToList()` ile veritabanından okumak
-- **Veritabanı ve liste ayrı yerlerdir:** `ToList()` listeyi açılışta bir kere doldurur, ekleme ve silmede hem veritabanını hem listeyi güncellemek gerekir. Sıra önemli: önce veritabanı (`SaveChanges`), sonra liste. `SaveChanges` hata verirse sonraki satırlar çalışmaz, böylece ikisi birbirinden ayrılmaz
-- **`try-catch`:** hata olabilecek satırı `try { }` içine koymak, hata olursa `catch { }` içindeki mesajı yazdırmak, programın çökmemesi. Boş `catch` yazılmaz (hata sessizce kaybolur). `else`, kendi `if`'inin hemen arkasında ve `try`'ın içinde olmalı
+- **Veritabanı ve liste ayrı yerlerdir:** `ToList()` listeyi açılışta bir kere doldurur, ekleme ve silmede hem veritabanını hem listeyi güncellemek gerekir (ürün için de kategori için de aynı). Sıra önemli: önce veritabanı (`SaveChanges`), sonra liste. `SaveChanges` hata verirse sonraki satırlar çalışmaz, böylece ikisi birbirinden ayrılmaz
+- **`try-catch`:** hata olabilecek satırı `try { }` içine koymak, hata olursa `catch { }` içindeki mesajı yazdırmak, programın çökmemesi. Boş `catch` yazılmaz (hata sessizce kaybolur). `else`, kendi `if`'inin hemen arkasında ve `try`'ın içinde olmalı. `try`'ın içine sadece veritabanına giden satırlar ve ona bağlı başarı mesajı girer (soru sormak, kontrol etmek ve kartı hazırlamak dışarıda kalır, yoksa başka bir hata da "veritabanı hatası" diye görünür). `try-catch` kodun yazıldığı dosyada olur: menü 8'in kodu `Program.cs`'te olduğu için `try-catch`'i de orada
 - **`try` ve kutuların görünürlüğü (kapsam):** `try { }` bir oda gibi, içinde açılan kutu dışarıdan görünmez. Bu yüzden `urunler` kutusu `try`'ın dışında açılıp içinde doldurulur. Aynı blokta aynı kutu adı iki kez açılamaz
 - **`TryParse` ile `try-catch` farkı:** kullanıcının yanlış yazısı için `TryParse`, bozuk ya da kapalı veritabanı için `try-catch`
 - **`return;`** ile programı bitirmek (açılışta bağlantı kurulamazsa) ya da metodu erken bitirmek (aynı isimde ürün varsa)
@@ -267,28 +292,29 @@ Yani kavramları ve kalıpları yapay zekâ gösterdi, programı ben yazdım. Bi
 - SSMS ile veritabanını ve tabloları kontrol etmek
 - **Alışkanlıklar:** her değişiklikten sonra test etmek (hem "var" hem "yok" cevabını denemek, veritabanına yazan özellikte programı kapatıp açmak), küçük adımlarla commit atmak, dürüst README, bir şeyi bozup (bağlantı adresi) hata yolunu denemek
 
-**En çok zorlandığım konular:** `GroupBy` (özellikle gruplarla çalışırken elimdeki şeyin ürün değil grup olması), `TryParse`'ın `out` mantığı (hâlâ unutuyorum, ürün eklerken de metin kutusu, bool kutusu ve sayı kutusunu karıştırdım), lambda'daki `urun` adının sadece ok işaretinin içinde geçerli olması, Aşama 2'de `DbContext` ile `OnConfiguring` satırı ile migration kavramı, `urunler.Add(...)` satırının neden gerektiği (veritabanı ile listenin ayrı olması, ilk başta anlamadım, sonra oturdu), `try`'ın içinde açılan kutunun dışarıdan görünmemesi (kapsam), menü 3'te eski stoğu geri koyma konusu (önce yarıda bıraktım, sonra bitirdim), menü 4'ü metoda bölmek (neyin menüde neyin metotta kalacağını oturtmak zor oldu) ve constructor (`_db = db;` satırında parametre ile alanın farkı, constructor'ı sınıfın içine yazmak, nesneyi oluşturan satırdaki `new`'ün yeri). `Count` satırını okumakta zorlandım (parçalarını anlattırmam gerekti), `=`, `==` ve `=>` işaretlerini, `Where` ile `Select` farkını (tam ürün mü, tek bilgi mi kalıyor) ve `UrunOzeti`'nin parantezinin neden boş olduğunu (parametre ile sınıfın kendi rafını) karıştırdım. `Contains`'in hangi yazının üzerinde çalışacağı (ilk tahminim ters çıktı), uzun satırlarda parantez saymak, arama (`Contains`) ile aynı mı kontrolü (`==`) farkı, ürünün kendi `Id`'si ile `KategoriId`'yi karıştırmak, `Include`'ın neden gerektiği (benzetmeyle oturdu) ve tablolar arası ilişkinin genel resmi (tekrar anlatım gerekti) zor geldi. En son eklemelerde `!` işaretinin ne zaman kullanılacağı, `!` ile `Count`'u karıştırmak, menüde `continue;` ile `return;` farkı, `Dictionary`'nin ne işe yaradığı, türlerinin (`<string, int>`) seçimi ve sözlükte sayma mantığı zor geldi. Ayrıca `;`, `=`, `)` gibi işaretleri sık atladım, tekrarla oturdu.
+**En çok zorlandığım konular:** `GroupBy` (özellikle gruplarla çalışırken elimdeki şeyin ürün değil grup olması), `TryParse`'ın `out` mantığı (hâlâ unutuyorum, ürün eklerken de metin kutusu, bool kutusu ve sayı kutusunu karıştırdım), lambda'daki `urun` adının sadece ok işaretinin içinde geçerli olması, Aşama 2'de `DbContext` ile `OnConfiguring` satırı ile migration kavramı, `urunler.Add(...)` satırının neden gerektiği (veritabanı ile listenin ayrı olması, ilk başta anlamadım, sonra oturdu), `try`'ın içinde açılan kutunun dışarıdan görünmemesi (kapsam), menü 3'te eski stoğu geri koyma konusu (önce yarıda bıraktım, sonra bitirdim), menü 4'ü metoda bölmek (neyin menüde neyin metotta kalacağını oturtmak zor oldu) ve constructor (`_db = db;` satırında parametre ile alanın farkı, constructor'ı sınıfın içine yazmak, nesneyi oluşturan satırdaki `new`'ün yeri). `Count` satırını okumakta zorlandım (parçalarını anlattırmam gerekti), `=`, `==` ve `=>` işaretlerini, `Where` ile `Select` farkını (tam ürün mü, tek bilgi mi kalıyor) ve `UrunOzeti`'nin parantezinin neden boş olduğunu (parametre ile sınıfın kendi rafını) karıştırdım. `Contains`'in hangi yazının üzerinde çalışacağı (ilk tahminim ters çıktı), uzun satırlarda parantez saymak, arama (`Contains`) ile aynı mı kontrolü (`==`) farkı, ürünün kendi `Id`'si ile `KategoriId`'yi karıştırmak, `Include`'ın neden gerektiği (benzetmeyle oturdu) ve tablolar arası ilişkinin genel resmi (tekrar anlatım gerekti) zor geldi. `!` işaretinin ne zaman kullanılacağı, `!` ile `Count`'u karıştırmak, menüde `continue;` ile `return;` farkı, `Dictionary`'nin ne işe yaradığı, türlerinin (`<string, int>`) seçimi ve sözlükte sayma mantığı zor geldi. En son eklemelerde `BaseEntity` adının ne anlama geldiği, yeni dosyayı doğru yere (projeye) eklemek, menü 8'de `try-catch`'in hangi dosyaya ve hangi satırlara gireceği ve kategoriyi veritabanına ekledikten sonra listeye de eklemeyi unutmak zor geldi. Ayrıca `;`, `=`, `)` gibi işaretleri sık atladım, tekrarla oturdu.
 
 ## Bilinen sınırlamalar
 
 - Menü 3'te `catch` içindeki geri koyma satırı (`bulunanUrun.StokAdedi = eskiStok;`) gerçek bir veritabanı kesintisiyle denenmedi, sadece normal yol test edildi.
-- `try-catch` sadece açılışta ve menü 3, 4, 5'te var. Mesajlar genel ("veritabanı hatası oluştu"), hatanın asıl nedenini göstermiyor.
-- Ürün adı ve marka boş bırakılabiliyor.
+- `try-catch` açılışta ve menü 3, 4, 5, 8'de var. Mesajlar genel ("veritabanı hatası oluştu"), hatanın asıl nedenini göstermiyor. Menü 8'in `catch` yolu da gerçek bir veritabanı kesintisiyle denenmedi.
+- Ürün adı, marka ve kategori adı boş bırakılabiliyor.
 - Aynı isim kontrolü hem menüde (`Program.cs`) hem `UrunEkle`'nin içinde var, iki yerde aynı iş yapılıyor.
 - Silme ve stok güncelleme ada göre çalışıyor (büyük / küçük harf ve boşluk fark etmez, ama tam ad gerekir). Aynı adda birden fazla ürün varsa sadece ilk bulunan silinir ya da güncellenir. Silmeden önce onay sorulmuyor.
 - Aramada birden fazla ürün eşleşirse (örneğin `e` yazılırsa) sadece ilk bulunan ürün gösteriliyor, eşleşenlerin hepsi listelenmiyor.
 - Bağlantı adresi (connection string) `StokDbContext.cs` içine yazılı, ayrı bir ayar dosyasında değil.
 - Stok güncellerken ve ürün eklerken negatif sayı da kabul ediliyor (`-5` gibi).
-- LINQ'nun `OrderBy`, `Sum` ve `GroupBy` örnekleri menüye bağlı değil, yorum satırı olarak duruyor. `Select` denemesi de menüye bağlı değil, `Program.cs`'in altında duruyor ve menüden çıkıldıktan sonra çalışıp ürün adlarını yazdırıyor.
+- LINQ'nun `OrderBy`, `Sum` ve `GroupBy` örnekleri menüye bağlı değil, yorum satırı olarak duruyor. `Select` denemesi de menüye bağlı değil, `Program.cs`'in altında yorum satırı olarak duruyor. `Program.cs`'te ayrıca kullanılmayan eski ürün kartı satırları (Süt, Ekmek, Peynir, Yoğurt) ve yorum satırı LINQ denemeleri duruyor.
 - Ürün özetindeki "100 ve altı" sınırı kodun içine sabit yazılı, menüden değiştirilemiyor. Ürün özeti (menü 6) kategori bilgisini kullanmıyor. Kategori özeti (menü 7) sadece ürünü olan kategorileri gösteriyor, ürünü olmayan kategori listede çıkmıyor.
-- Kategoriler menüden eklenemiyor, silinemiyor ve değiştirilemiyor. Yeni kurulumda kategori tablosu boş geliyor ve kategori listesi boşken ürün eklenemiyor, önce koddan bir kategori eklemek gerekiyor (bkz. "Nasıl çalıştırılır?").
+- Kategoriler menüden eklenebiliyor ama silinemiyor ve değiştirilemiyor (örneğin yanlış yazılan bir kategori adı menüden düzeltilemez).
+- Kategori ekleme (menü 8) `UrunServisi`'ne taşınmadı, kodu `Program.cs`'in içinde duruyor. Diğer menülerden farklı bir yerde.
 - `UrunServisi` hem ekrana yazıyor (`Console.WriteLine`) hem de veritabanıyla konuşuyor, ikisini ayırmadım. Menü ve sorular `Program.cs`'te, `db` ve `urunler` orada oluşturulup sınıfa veriliyor.
 
 ## İleride yapmayı düşündüklerim
 
 - [x] Aşama 2: EF Core ve SQL Server ile ürünleri kalıcı olarak veritabanına kaydetmek
 - [x] Ürün ekleme ve silme seçenekleri (veritabanıyla)
-- [x] Veritabanı hataları için `try-catch` (açılış, menü 3, 4, 5)
+- [x] Veritabanı hataları için `try-catch` (açılış, menü 3, 4, 5, 8)
 - [x] Ekleme ve silmede "önce veritabanı, sonra liste" sırası
 - [x] Menü 3'te hata olunca eski stoğu geri koymak
 - [x] Kodu metotlara bölmek
@@ -299,7 +325,8 @@ Yani kavramları ve kalıpları yapay zekâ gösterdi, programı ben yazdım. Bi
 - [x] Kategori tablosu ve ürün–kategori ilişkisi (`Include`), ürün eklerken kategori seçtirmek
 - [x] Her kategoride kaç ürün olduğunu gösteren özet (`Dictionary`)
 - [x] Ürün eklerken kategori ve aynı isim kontrolünü sorulardan hemen sonra yapmak
-- [ ] Kategorileri menüden eklemek ve yönetmek
-- [ ] Miras (inheritance): ortak `Id` taşıyan temel sınıf
+- [x] Miras (inheritance): `Urun` ve `Kategori` için ortak `Id` ve `Ad` taşıyan temel sınıf (`BaseEntity`)
+- [x] Kategorileri menüden eklemek
+- [ ] Kategorileri menüden silmek ve değiştirmek
 
 👉 Sürüm sürüm detaylı gelişim günlüğü: [GELISIM.md](https://github.com/sukrumete/StokTakip/blob/master/GELISIM.md)
