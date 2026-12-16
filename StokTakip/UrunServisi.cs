@@ -1,4 +1,5 @@
 ﻿
+using Microsoft.EntityFrameworkCore.Metadata.Conventions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -80,6 +81,7 @@ namespace StokTakip
 
         public void UrunEkle(string yeniUrunAd, string yeniMarka, decimal yeniFiyat, int yeniStokAdedi, int yeniKategoriId)
         {
+            Urun yeniUrun = new Urun();
             try
             {
                 bool urunVarMi = _urunler.Any(urun => urun.Ad.Trim().ToLower() == yeniUrunAd.Trim().ToLower());
@@ -88,7 +90,6 @@ namespace StokTakip
                     Console.WriteLine("Bu İsimde Ürün Var.");
                     return;
                 }
-                Urun yeniUrun = new Urun();
                 yeniUrun.Ad = yeniUrunAd;
                 yeniUrun.Marka = yeniMarka;
                 yeniUrun.Fiyat = yeniFiyat;
@@ -105,6 +106,9 @@ namespace StokTakip
             catch
             {
                 Console.WriteLine("Ürün eklenirken veritabanı hatası oluştu");
+                _db.Urunler.Remove(yeniUrun);
+                
+
             }
         }
 
@@ -131,6 +135,7 @@ namespace StokTakip
             catch
             {
                 Console.WriteLine("Ürün silinirken veritabanı hatası oluştu");
+                _db.Entry(bulunanUrun).State = Microsoft.EntityFrameworkCore.EntityState.Unchanged;
             }
         }
 
@@ -192,6 +197,7 @@ namespace StokTakip
             catch
             {
                 Console.WriteLine("Kategori eklenirken veritabanı hatası oluştu");
+                _db.Kategoriler.Remove(yeniKategori);
             }
         }
     }
