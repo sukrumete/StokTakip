@@ -3,19 +3,6 @@ using StokTakip;
 
 StokDbContext db = new StokDbContext();
 
-//Kategori unluMamulleri = new Kategori();
-//unluMamulleri.Ad = "Unlu Mamülleri";
-//db.Kategoriler.Add(unluMamulleri);
-//db.SaveChanges();
-
-//Kategori Unlu Mamülleri = new Kategori();
-//Ekmek.Ad = "Ekmek";
-//db.Kategoriler.Add(Ekmek);
-//db.SaveChanges();
-
-
-
-
 List<Urun> urunler = new List<Urun>();
 try
 {
@@ -30,43 +17,6 @@ List<Kategori> kategoriler = db.Kategoriler.ToList();
 
 
 UrunServisi urunServisi = new UrunServisi(db, urunler, kategoriler);
-
-
-
-Urun sut = new Urun();
-sut.Ad = "Süt";
-sut.Marka = "Sütko";
-sut.Fiyat = 40.5m;
-sut.StokAdedi = 100;
-//db.Urunler.Add(sut);
-//db.SaveChanges();
-
-
-Urun ekmek = new Urun();
-ekmek.Ad = "Ekmek";
-ekmek.Marka = "Ekmeko";
-ekmek.Fiyat = 15.5m;
-ekmek.StokAdedi = 200;
-//db.Urunler.Add(ekmek);
-//db.SaveChanges();
-
-
-Urun peynir = new Urun();
-peynir.Ad = "Peynir";
-peynir.Marka = "Peynirko";
-peynir.Fiyat = 50.5m;
-peynir.StokAdedi = 50;
-//db.Urunler.Add(peynir);
-//db.SaveChanges();
-
-Urun yogurt = new Urun();
-yogurt.Ad = "Yoğurt";
-yogurt.Marka = "Sütko";
-yogurt.Fiyat = 30.5m;
-yogurt.StokAdedi = 150;
-//db.Urunler.Add(yogurt);
-//db.SaveChanges();
-
 
 string secim = "";
 while (secim != "9")
@@ -184,66 +134,3 @@ while (secim != "9")
 }
  
 
-
-
-
-
-
-
-
-
-//var pahaliUrunler = urunler.Where(urun => urun.Fiyat > 20);
-//foreach (Urun urun in pahaliUrunler)
-//{
-//    Console.WriteLine("Pahalı Ürün: " + urun.Ad + " - " + urun.Fiyat);
-//}
-
-//var pahalidenUcuza = urunler.OrderByDescending(urun => urun.Fiyat);
-//foreach (Urun urun in pahalidenUcuza)
-//{
-//    Console.WriteLine("Pahalıdan Ucuz: " + urun.Ad + " - " + urun.Fiyat);
-//}
-
-
-//var azStokluUrunler = urunler.Where(urun => urun.StokAdedi < 100);
-//foreach (Urun urun in azStokluUrunler)
-//{
-//    Console.WriteLine("Az Stoklu Ürünler : " + urun.Ad + " - " + urun.StokAdedi);
-//}
-
-//var bulunanUrunler = urunler.Where(urun => urun.Ad == "Peynir");
-//foreach (Urun urun in bulunanUrunler)
-//{
-//    Console.WriteLine("Bulunan Ürünler :  " + urun.Ad + " - " + urun.Fiyat);
-//}
-
-//var bulunanUrun = urunler.FirstOrDefault(urun => urun.Ad == "Peynir");
-//if (bulunanUrun != null)
-//{
-//    Console.WriteLine("Bulundu :  " + bulunanUrun.Ad + " - " + bulunanUrun.Fiyat);
-//}
-//else
-//{
-//    Console.WriteLine("Bulunamadı");
-//}
-
-//var toplamStok = urunler.Sum(urun => urun.StokAdedi);
-//Console.WriteLine("Toplam Stok: " + toplamStok);
-
-//var markaGrupları = urunler.GroupBy(urun => urun.Marka);
-//Console.WriteLine("Grup sayısı: " + markaGrupları.Count());
-//foreach (var grup in markaGrupları)
-//{
-//    Console.WriteLine("Marka Adı: " + grup.Key);
-//    foreach (Urun urun in grup)
-//    {
-//        Console.WriteLine(" - " + urun.Ad);
-//    }
-//}
-
-
-//var adlar = urunler.Select(urun => urun.Ad);
-//foreach (string ad in adlar)
-//{
-//    Console.WriteLine("Ürün Adı: " + ad);
-//}
