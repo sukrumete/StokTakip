@@ -4,11 +4,9 @@ using System.Text;
 
 namespace StokTakip
 {
-    public class Kategori
+    public class Kategori : BaseEntity
     {
-        public string Ad { get; set; }
 
-        public int Id { get; set; }
 
 
     }

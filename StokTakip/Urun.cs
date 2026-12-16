@@ -4,17 +4,14 @@ using System.Text;
 
 namespace StokTakip
 {
-    public class Urun
+    public class Urun : BaseEntity
     {
-        public string Ad { get; set; }
 
         public string Marka { get; set; }
 
         public decimal Fiyat { get; set; }
 
         public int StokAdedi { get; set; }
-
-        public int Id { get; set; }
 
         public int KategoriId { get; set; }
 

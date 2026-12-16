@@ -16,4 +16,6 @@ namespace StokTakip
 
         public DbSet<Kategori> Kategoriler { get; set; }
     }
+
+
 }
