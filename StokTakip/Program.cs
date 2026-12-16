@@ -29,7 +29,7 @@ catch
 List<Kategori> kategoriler = db.Kategoriler.ToList();
 
 
-UrunServisi urunServisi = new UrunServisi(db, urunler);
+UrunServisi urunServisi = new UrunServisi(db, urunler, kategoriler);
 
 
 
@@ -170,27 +170,7 @@ while (secim != "9")
 
         Console.WriteLine("Yeni Kategori Adı:");
         string yeniKategoriAd = Console.ReadLine();
-        bool kategoriVarMi = kategoriler.Any(kategori => kategori.Ad.Trim().ToLower() == yeniKategoriAd.Trim().ToLower());
-        if (kategoriVarMi)
-        {
-            Console.WriteLine("Bu İsimde Kategori Mevcut");
-            continue;
-        }
-        Kategori yeniKategori = new Kategori();
-        yeniKategori.Ad = yeniKategoriAd;
-        try
-        {
-
- 
-            db.Kategoriler.Add(yeniKategori);
-            db.SaveChanges();
-            kategoriler.Add(yeniKategori);
-            Console.WriteLine("Yeni Kategori Eklendi: " + yeniKategori.Ad);
-        }
-        catch
-        {
-            Console.WriteLine("Kategori eklenirken veritabanı hatası oluştu");
-        }
+        urunServisi.KategoriEkle(yeniKategoriAd);
     }
 
     else if (secim == "9")

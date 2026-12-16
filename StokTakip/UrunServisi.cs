@@ -1,4 +1,5 @@
-﻿using System;
+﻿
+using System;
 using System.Collections.Generic;
 using System.Text;
 
@@ -8,11 +9,13 @@ namespace StokTakip
     {
         private StokDbContext _db;
         private List<Urun> _urunler;
+        private List<Kategori> _kategoriler;
 
-        public UrunServisi(StokDbContext db, List<Urun> urunler)
+        public UrunServisi(StokDbContext db, List<Urun> urunler, List<Kategori> kategoriler)
         {
             _db = db;
             _urunler = urunler;
+            _kategoriler = kategoriler;
         }
 
         public void UrunleriListele()
@@ -166,5 +169,30 @@ namespace StokTakip
         }
 
 
+
+        public void KategoriEkle(string kategoriAdi)
+        {
+            bool kategoriVarMi = _kategoriler.Any(kategori => kategori.Ad.Trim().ToLower() == kategoriAdi.Trim().ToLower());
+            if (kategoriVarMi)
+            {
+                Console.WriteLine("Bu İsimde Kategori Mevcut");
+                return;
+            }
+            Kategori yeniKategori = new Kategori();
+            yeniKategori.Ad = kategoriAdi;
+            try
+            {
+
+
+                _db.Kategoriler.Add(yeniKategori);
+                _db.SaveChanges();
+                _kategoriler.Add(yeniKategori);
+                Console.WriteLine("Yeni Kategori Eklendi: " + yeniKategori.Ad);
+            }
+            catch
+            {
+                Console.WriteLine("Kategori eklenirken veritabanı hatası oluştu");
+            }
+        }
     }
 }
