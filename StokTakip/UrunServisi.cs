@@ -81,6 +81,12 @@ namespace StokTakip
 
         public void UrunEkle(string yeniUrunAd, string yeniMarka, decimal yeniFiyat, int yeniStokAdedi, int yeniKategoriId)
         {
+            if (string.IsNullOrWhiteSpace(yeniUrunAd))
+            {
+                Console.WriteLine("Ürün Adı Boş Olamaz");
+                    return;
+            }
+
             Urun yeniUrun = new Urun();
             try
             {
@@ -177,6 +183,11 @@ namespace StokTakip
 
         public void KategoriEkle(string kategoriAdi)
         {
+            if (string.IsNullOrWhiteSpace(kategoriAdi))
+            {
+                Console.WriteLine("Kategori adı boş olamaz");
+                return;
+            }
             bool kategoriVarMi = _kategoriler.Any(kategori => kategori.Ad.Trim().ToLower() == kategoriAdi.Trim().ToLower());
             if (kategoriVarMi)
             {
