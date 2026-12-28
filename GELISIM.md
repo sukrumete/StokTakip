@@ -6,6 +6,7 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
  
 - Bu projeyi de yapay zekâ (Claude) ile soru-cevap şeklinde ilerleyerek yaptım. Her adımda yapay zekâ bana sorular sordu, ipuçları verdi ve kavramları açıkladı.
 - Kod satırlarını kendim yazdım. Takıldığım yerde önce küçük ipucu, sonra boşluk doldurma şeklinde yardım istedim. Bazı yerlerde cevabı neredeyse veren ipuçları aldım, bunları aşağıda açıkça yazdım.
+- **Versiyon 29 (web sürümü) bundan farklı:** orada kodun büyük kısmını yapay zekâ verdi, ayrıntısı o bölümde
 - Planı ve fikirleri birlikte oluşturduk. Notlarımı, README'yi ve bu dosyanın ilk taslağını yapay zekâ ile birlikte hazırladım.
 - Her adımdan sonra programı kendim çalıştırıp test ettim ve commit attım.
  
@@ -335,6 +336,20 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Ürün adında da aynı eksik vardı: menü 4'te ürün adını boş bırakınca adı boş bir ürün eklendi (listede ` - 1 - 1 - Süt Ürünleri` olarak göründü). Aynı kontrolü `UrunEkle`'nin başına yazdım. İlk yazışta yarım bıraktım (parantezin içi boştu, `if`'in süslü parantezleri yoktu), yapay zekâ eksikleri söyledi, tamamladım. Mesajı `Urun Adı Boş Olamaz` yazmıştım, `Ürün` olmasını yapay zekâ söyledi. İlk testte boş ürün hâlâ listede olduğu için `Program.cs`'teki eski aynı isim kontrolü araya girdi ve yeni kontrol denenmemiş oldu. Boş ürünü menü 5'te boş ad yazarak sildim, sonra testi tekrarladım: "Ürün Adı Boş Olamaz" çıktı, ürün eklenmedi
 - Commit: "Kategori ve urun adi bos birakilamaz kontrolu eklendi"
 - Bu sürümde `try-catch`'in tek başına yetmediğini, hata sonrası EF Core'un takip listesinin de temizlenmesi gerektiğini gördüm. Zorlandığım yerler: constructor'a parametre ve atama eklemek, `catch`'te hangi nesneye ulaşabildiğim (kapsam), `Remove` ile "silinecek" işaretinin geri alınması, SSMS'te `DELETE` komutunun yazılışı
+
+### Versiyon 29: Web sürümü (ASP.NET Core MVC)
+
+- Önce ayrı küçük denemelerle HTML, CSS, biraz Bootstrap ve Interface konularını çalıştım. Sonra `StokTakipWeb` adlı yeni bir MVC projesi açtım ve konsoldaki `Urun`, `Kategori`, `BaseEntity`, `StokDbContext` sınıflarını `Models` klasörüne kopyaladım. Veritabanı aynı
+- **Çalışma şeklim bu sürümde değişti:** kodun büyük kısmını yapay zekâ verdi, ben kopyalayıp yapıştırdım, okumaya ve test etmeye ağırlık verdim. Aşağıdaki parçaları boşluk doldurma ve ipucuyla kendim yazdım
+- Listeleme, ürün ekleme formu, kategori açılır listesi, silme, stok güncelleme, mesajlar (`TempData`) ve girdi kontrolleri eklendi
+- Yaptığım hatalar: kategori listesi için `db.Urunler` yazdım (doğrusu `db.Kategoriler`). Yeni bir kontrol satırını yanlış metoda yapıştırınca iki metot kayboldu (CS0103), dosyayı bütün olarak yeniledim
+- Fiyata `12.50` yazınca `1250` kaydedildiğini test ederken gördüm. Fiyat kutusuna `pattern` eklendi
+- Dependency Injection: `new StokDbContext()` yerine `Program.cs`'te tanıtıp constructor ile istedim
+- `UrunServisi`: listeleme, silme, stok güncelleme ve ekleme controller'dan bu sınıfa taşındı. Kurulum kısmını (sınıf, `AddScoped`, constructor) yapay zekâ verdi. `Sil`, `StokGuncelle` ve `Ekle`'nin içlerini ve controller'daki çağrıları ipuçlarıyla yazdım. Bu sırada `=` işaretini unutmak, `return`'ü metodun dışında bırakmak ve constructor'ı iki kez yazmak gibi hatalar yapıp düzelttim
+- Güncelle ve Sil butonları `d-flex` ile yan yana getirildi
+- Testler: ekleme, stok güncelleme ve silmeyi programı kapatıp açarak kontrol ettim
+- Zorlandığım yerler: DI ve servis sınıfının neden gerektiği, `Urun urun` yazımında sınıf ile değişken farkı. Bunlar yeniden anlatım gerektirdi
+- Web sürümünün bilinen sınırlamaları README'de yazıyor
  
 ## Özet: kim ne yaptı?
  
