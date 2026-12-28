@@ -1,34 +1,34 @@
 # Stok Takip 📦
-
-StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zekâdan nerede yardım aldığımı anlatan not. Bu günlük projenin **Aşama 1** (veritabanı olmadan konsol uygulaması) ve **Aşama 2** (EF Core ve SQL Server ile kalıcı veri, ürün ekleme ve silme, veritabanı hatalarını yakalamak, kodu metotlara bölmek, metotları ayrı bir sınıfa taşımak, LINQ'nun `Count`, `Any` ve `Select` konularını projeye yedirmek, `string` işlemleri (`ToLower`, `Trim`, `Contains`), tablolar arası ilişki (Kategori ve `Include`), girdi kontrollerini sorulardan hemen sonraya almak, `Dictionary` ile kategori özeti, miras (`BaseEntity`) ve menüden kategori eklemek) hâlini anlatıyor.
-
+ 
+StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zekâdan nerede yardım aldığımı anlatan not. Bu günlük projenin **Aşama 1** (veritabanı olmadan konsol uygulaması) ve **Aşama 2** (EF Core ve SQL Server ile kalıcı veri, ürün ekleme ve silme, veritabanı hatalarını yakalamak, kodu metotlara bölmek, metotları ayrı bir sınıfa taşımak, LINQ'nun `Count`, `Any` ve `Select` konularını projeye yedirmek, `string` işlemleri (`ToLower`, `Trim`, `Contains`), tablolar arası ilişki (Kategori ve `Include`), girdi kontrollerini sorulardan hemen sonraya almak, `Dictionary` ile kategori özeti, miras (`BaseEntity`) ve menüden kategori eklemek, kategori eklemeyi `UrunServisi`'ne taşımak, `Program.cs`'i temizlemek, veritabanı kesintisinde başarısız kaydı EF Core'un takibinden çıkarmak ve boş ad kontrolü) hâlini anlatıyor.
+ 
 ## Nasıl çalıştım?
-
+ 
 - Bu projeyi de yapay zekâ (Claude) ile soru-cevap şeklinde ilerleyerek yaptım. Her adımda yapay zekâ bana sorular sordu, ipuçları verdi ve kavramları açıkladı.
 - Kod satırlarını kendim yazdım. Takıldığım yerde önce küçük ipucu, sonra boşluk doldurma şeklinde yardım istedim. Bazı yerlerde cevabı neredeyse veren ipuçları aldım, bunları aşağıda açıkça yazdım.
 - Planı ve fikirleri birlikte oluşturduk. Notlarımı, README'yi ve bu dosyanın ilk taslağını yapay zekâ ile birlikte hazırladım.
 - Her adımdan sonra programı kendim çalıştırıp test ettim ve commit attım.
-
+ 
 ## Bu projede öğrendiklerim
-
+ 
 ### Versiyon 1: Proje ve Urun sınıfı
-
+ 
 - Planı yapay zekâ çıkardı: Aşama 1 veritabanı olmadan konsol uygulaması (liste ve LINQ), Aşama 2 EF Core ve SQL Server. Entity Framework zor bir konu diye duyduğum için sordum, yapay zekâ bunun Aşama 2'de ve adım adım geleceğini anlattı
 - Ürün için hangi bilgileri tutacağımı kendim söyledim: ad, marka, fiyat, stok adedi. Türlerini (yazı için string, adet için int, para için decimal) yapay zekâ yönlendirdi. Para için decimal olması gerektiğini ben bilmiyordum
 - Sınıf (kalıp) ile metot (iş) farkını sordum, yapay zekâ kurabiye kalıbı benzetmesiyle anlattı
 - Önce `string ad;` yazdım (başında `public` ve sonunda `{ get; set; }` yok). Bunun bir alan (kapaksız kutu) olduğunu, `public string Ad { get; set; }` yazınca dışarıdan erişilen özellik olduğunu yapay zekâ gösterdi. Sınıfı ve dört özelliğini (Ad, Marka, Fiyat, StokAdedi) ben yazdım
 - Visual Studio'nun gri tahmin yazısı bana `Model` önerdi. Tab'a basmadım, kendim yazdım. Yapay zekânın olasılıkla tahmin ettiğini ve benim planımı bilmediğini anladım
 - Repo'yu Visual Studio'dan oluşturdum (Public). Yapay zekâ henüz repo yokken commit ve push yapmamı söylemişti, bunu ben fark ettim, yapay zekâ hatasını kabul etti
-
+ 
 ### Versiyon 2: List ve foreach
-
+ 
 - Yapay zekâ `List<Urun>` ile `new Urun()` farkını tepsi ve kurabiye benzetmesiyle anlattı: `new List<Urun>()` boş tepsi, `new Urun()` kalıptan tek ürün
 - `.Add` ile ürünü tepsiye koymayı ve `foreach`'i yapay zekâ gösterdi. Dört ürünü (Süt, Ekmek, Peynir, Yoğurt) ve foreach satırlarını ben yazdım. `foreach` için yapay zekâdan yardım aldım, bunu bu yüzden açıkça yazıyorum
 - Kod yukarıdan aşağı çalıştığı için `foreach`'i ilk ürünü ekledikten hemen sonra yazınca Süt'ün iki kez çıktığını gördüm (liste iki kez okundu, listede iki Süt yok). Yazdıran `foreach` bütün `Add` satırlarından sonra olmalı
 - `foreach (Urun urun in urunler)` başlığındaki iki parçayı ilk denemede ters yazdım, ipucuyla düzelttim
-
+ 
 ### Versiyon 3: LINQ Where ve OrderBy
-
+ 
 - `Where` (süzme) ve `=>` yapısını yapay zekâ gösterdi. `urun => urun.Fiyat > 20` şartını yazdım, noktadan sonra `Fiyat` olması gerektiğini ipucuyla buldum
 - İlk denemelerde `urun.sut` yazdım (özellik adı gelmeli), `=` ve `;` unuttum, `urunler.StokAdedi` ve lambda dışında `urun.Ad` yazdım, `pahalıUrunler` ve `markaGrupları` gibi adlarda Türkçe `ı` kullandım. Yapay zekâ fark ettirdi, düzeltmeyi ben yaptım
 - `Where` ve `OrderBy` ana listeyi değiştirmez, yeni bir tepsi çıkarır. Bunu listeyi tekrar yazdırınca gördüm
@@ -36,31 +36,31 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Stok adedi 100'den az olanları bulan `Where`'i yazdım. İlk denemede `Fiyat` yazmıştım, yapay zekâ `StokAdedi` olması gerektiğini fark ettirdi. Süt'ün stoğu 100 olduğu için `< 100`'ün dışında kaldığını gördüm (`<` ile `<=` farkı)
 - Ada göre ürün bulan `Where`'de `==` kullanmam gerektiğini yapay zekâ söyledi. Neden `==` kullandığımızı sordum: `=` atama, `==` karşılaştırma (evet / hayır sorusu)
 - Birkaç yerde ne istendiğini anlamadım (yeni kutu mu açacağım, `Console.WriteLine` mi `if` mi yazacağım), yapay zekâ tekrar anlattı
-
+ 
 ### Versiyon 4: Sum
-
+ 
 - `Sum` yapısını yapay zekâ gösterdi, `urunler.Sum(urun => urun.StokAdedi)` satırını ve yazdırmayı ben yazdım
 - İlk denemede `urunler.StokAdedi` yazdım (tek ürünün özelliği olmalı), sonda `)` ve `;` unuttum, yazdırırken `urun.StokAdedi` yazdım (takma ad sadece ok işaretinin içinde yaşar). Yapay zekâ fark ettirdi, düzeltmeyi ben yaptım
 - Toplamın neden 350 çıktığını sordum, stoğu fiyatla karıştırmıştım. Süt 100 + Ekmek 200 + Peynir 50 olduğunu görünce anladım. Sonra Yoğurt (150) eklenince 500 oldu
 - `Sum`'ın sonucunun tepsi değil tek bir sayı olduğunu, bu yüzden `foreach` gerekmediğini öğrendim
-
+ 
 ### Versiyon 5: FirstOrDefault ve null
-
+ 
 - `FirstOrDefault` adını ve bulamazsa `null` döndürdüğünü yapay zekâ gösterdi. `Where` tepsi verir, `FirstOrDefault` ürünün kendisini verir
 - "Muz" aratınca program çöktü (NullReferenceException). Boş kutunun üstündeki etiketi okumaya çalışmak gibi olduğunu anladım
 - `if (bulunanUrun != null)` ve `else` kontrolünü ve yazdırmayı ben yazdım. "Muz" için "Bulunamadı", "Peynir" için ürünün göründüğünü test ettim
 - `bulunanurun` (küçük `u`) gibi harf hatası yaptım, kutu adının büyük / küçük harfe duyarlı olduğunu tekrar gördüm
-
+ 
 ### Versiyon 6: GroupBy
-
+ 
 - `GroupBy` adını, koli (grup) benzetmesini ve iç içe `foreach` yerleşimini yapay zekâ gösterdi
 - `GroupBy` bana en karışık gelen konu oldu. Yapay zekâ koli benzetmesiyle ve kontrol sorularıyla (kaç koli açılır, ilk etiket ne olur) tek tek anlattı. Çıktıyı görünce oturdu: dört ürün, üç grup
 - Hiçbir markadan iki ürün yoksa gruplamanın farkı görünmüyordu. Yoğurt'u ekledim, ama Marka'sını ilk "Yoğurtko" yazmıştım, "Sütko" olarak düzelttim, böylece Sütko grubunda iki ürün oldu
 - Gruplarda elimde ürün değil grup (koli) olduğu için `Urun urun` yerine `var grup` yazıldığını, `grup.Key` ile marka yazısına ulaşıldığını, ürünler için `foreach (Urun urun in grup)` gerektiğini öğrendim. `Foreach` (büyük F), `GroypBy` ve `grup.key` gibi yazım hatalarını yaptım
 - Satırları ve boşlukları ben yazdım
-
+ 
 ### Versiyon 7: Menü, listeleme ve ürün arama
-
+ 
 - Menüde hangi seçeneklerin olacağını kendim söyledim: ürünleri listele, "ürünleri seç", çıkış. "Seç" seçeneğinin aslında ürün arama olduğunu yapay zekâ söyledi. Ürün ekle seçeneğini yapay zekâ önerdi, önceki projelerde yaptığım için bilerek eklemedim (sonra Versiyon 16'da ekledim)
 - Menü yazısını kendim yazdım. İlk koyduğum yer yanlıştı (ürünlerden önce): kod yukarıdan aşağı çalıştığı için ürünler tepsiye girdikten sonra gelmeli. Yerini düzelttim
 - `Console.ReadLine()` ile seçimi almayı yapay zekâ gösterdi. Kutuya sadece yazı (`"1"`) girdiğini, bu yüzden `secim == "1"` yazdığımı öğrendim
@@ -68,9 +68,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Eski LINQ denemelerini silmeden yorum satırı yaptım (Ctrl+K, Ctrl+C)
 - Ürün arama: "Aranacak Ürün Adı:" sorusunu ve `ReadLine` satırını kendim yazdım. `FirstOrDefault` satırını daha önce yazdığım satıra bakarak, `"Peynir"` yerine kutunun adını (`aranacakUrun`) koyarak yazdım. `if / else` null kontrolünü ben yazdım, ilk denemede `else` eksikti, yapay zekâ fark ettirdi. Peynir ve Muz ile test ettim
 - `FirstOrDefault` satırını satır satır sordum, yapay zekâ tek tek açıkladı
-
+ 
 ### Versiyon 8: Menü döngüsü, geçersiz seçim ve çıkış
-
+ 
 - Programın tek seçimden sonra kapandığını gördüm. Hangi yapının tekrarlayacağını önce `return`, sonra `foreach` diye tahmin ettim, ikisi de yanlıştı. Yapay zekâ musluk benzetmesiyle (su dolana kadar açık tutmak) ipucu verip `while`'ı buldurdu. `while (secim != ...)` satırını kendim yazdım, çıkış numarasını (`"3"`) ipucuyla tamamladım
 - `secim` kutusunun döngüden önce açılması gerektiğini (`string secim = "";`) yapay zekâ ipucuyla söyledi. İlk denemede `ReadLine`'ı döngünün dışında bıraktım. Yapay zekâ bunu, sabah bir kere sorup bütün gün aynı cevaba göre çay yapmaya benzetti. Menüyü ve `ReadLine`'ı döngünün içine taşımayı sonra kendim yaptım
 - `secim = Console.ReadLine();` satırında neden başında `string` olmadığını sordum (kutu zaten var, içi güncelleniyor)
@@ -79,9 +79,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - `else if` kısmını yazarken "Geçersiz" mesajını ürün arama bloğunun içindeki `else`'e koydum, sonra dıştaki `else`'i `else if` bloğunun kapanış parantezinden önce yazdım (ekran görüntüsü gönderdim). Yapay zekâ kapanış parantezini nereye taşıyacağımı gösterdi
 - Çıkış (3) yazınca "Geçersiz seçim" çıktığını gördüm. Kullanıcının çıktığını anlaması için ayrı bir mesaj gerektiğini kendim fark ettim, `else if (secim == "3")` ve "Çıkış yapılıyor..." satırını ben yazdım
 - `ReadLine`'ın ne yaptığını sordum, kutuda ürünlerin değil sadece yazılan yazının durduğunu yapay zekâ düzeltti (ben ürünlerin durduğunu sanmıştım)
-
+ 
 ### Versiyon 9: Stok güncelleme
-
+ 
 - Yeni bir şey öğrenmek için "stok güncelle" seçeneğini yapay zekâ önerdi, ben seçtim
 - Menüye 3 olarak ekledim, çıkışı 4 yaptım. `while` şartını ve çıkış `else if`'ini güncellemeyi unuttum (hepsini yaptığımı sanmıştım, ikisi eksikti), yapay zekâ fark ettirdi
 - Ürünü bulma ve null kontrolünü menü 2'ye bakarak kendim yazdım
@@ -89,53 +89,53 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - İlk denemede `int.Parse(yeniStokAdedi)` yazdım (çevrilecek yazı kutusu `yeniStok` olmalıydı). "Yeni Stok Adedi:" sorusunu da unutmuştum. İkisini yapay zekâ fark ettirdi
 - `bulunanUrun.StokAdedi = yeniStokAdedi;` satırını `sut.StokAdedi = 100;` kalıbına bakarak yazdım. Ne anlama geldiğini sordum: bulunan ürünün etiketinin üstünü silip yenisini yazmak gibi. Bulunan ürünün listedeki aynı ürün olduğunu, bu yüzden listede de değiştiğini öğrendim
 - Listede stoğun görünmediğini kendim fark ettim, `foreach`'teki satıra `urun.StokAdedi` ekledim. Peynir'i 50'den 80'e çekip listeyi tekrar açarak test ettim
-
+ 
 ### Versiyon 10: Geçersiz sayı kontrolü (TryParse)
-
+ 
 - Yapay zekânın önerdiği testle yeni stok yerine `abc` yazdım: program çöktü (FormatException). Ürün adı yerine `abc` yazarak da denemiştim, o sadece "Bulunamadı" dedi
 - `int.TryParse(yeniStok, out int yeniStokAdedi)` kalıbını yapay zekâ gösterdi, bunu kendi kendime bulamazdım. `if` şartının içine yazılması ve `else`'e "Geçersiz stok adedi" yazdırmak gerektiğini ben yazdım
 - `TryParse`'ın `out` mantığını hâlâ unutuyorum. Yapay zekâ zarf benzetmesiyle anlattı: görevli iki şey söyler, "zarfta sayı var mıydı?" (evet / hayır) ve varsa sayıyı kutuya koyar. `abc` için cevabın hayır olduğunu ve atamanın çalışmayacağını söyleyebildim
 - Menüde `80` yazınca "Geçersiz seçim" dediğini gördüm (`80`'i yeni stok sorusu yerine menüye yazmıştım, bu doğru davranıştı)
 - Programı kapatıp açınca stok güncellemelerinin gittiğini gördüm, çünkü veritabanı yok. Bunu kendim fark ettim, Aşama 2'de çözüldü (bkz. Versiyon 15)
-
+ 
 ### Versiyon 11: EF Core paketleri ve StokDbContext
-
+ 
 - Aşama 2'ye başladım. SSMS'e bağlanıp sunucuya (`localhost`) ve eski projelerimden kalan veritabanlarına (MarketDb, MarketTest, YapilacaklarDb) baktım. StokTakip için bir veritabanını elle açmama gerek olmadığını, EF Core'un kendisi oluşturacağını yapay zekâ söyledi
 - Paketleri (`Microsoft.EntityFrameworkCore.SqlServer` ve `Microsoft.EntityFrameworkCore.Tools`) yapay zekâ gösterdi, NuGet'ten kurmayı ben yaptım. Projem .NET 10 olduğu için `10.0.15` sürümünü seçmem gerektiğini (11.0.0 uymaz) yapay zekâ söyledi. Bu paketleri neden kurduğumuzu sordum: SqlServer paketi C# ile SQL Server arasındaki tercüman, Tools paketi veritabanını kurduran alet çantası
 - `StokDbContext` sınıfını ekleme adımını ben yaptım. İlk denemede sınıfın adını `DbContext` yapmıştım (yanlış, `DbContext` miras alınan hazır sınıf), yapay zekâ fark ettirdi. Dosyanın üstüne `using Microsoft.EntityFrameworkCore;` satırını paketin adından kendim buldum. Son hâli `public class StokDbContext : DbContext`
 - Tabloyu tanıtan `public DbSet<Urun> Urunler { get; set; }` satırında ilk denemede `string` yazdım (tür yanlış). Yapay zekâ türün `DbSet<Urun>` olması gerektiğini söyledi: `List<Urun>`'un veritabanına bağlı hâli. Bu kısım karışık geldi, yapay zekâ `List` ile karşılaştırarak tekrar anlattı
 - `OnConfiguring` satırını ve bağlantı adresini (`UseSqlServer("Server=localhost;Database=StokTakipDb;...")`) yapay zekâ hazır kalıp olarak verdi, ben yazıp yerleştirdim. Bu kısım çok karışık geldi, öncekinden farkını sordum. Anladığım: `DbSet` satırı hangi tabloyu yöneteceğini, `UseSqlServer` ise veritabanının nerede olduğunu söylüyor. Önceki projelerimde (MarketSistemi) `SqlConnection` ile bağlanmıştım, bu yeni yolda adres bir kere `StokDbContext`'in içine yazılıyor
-
+ 
 ### Versiyon 12: Id, migration ve veritabanının oluşması
-
+ 
 - Package Manager Console'u açıp `Add-Migration IlkOlusturma` komutunu çalıştırdım (komutu yapay zekâ verdi). Kırmızı bir hata çıktı ama asıl nedeni göstermiyordu. Yapay zekâ komutu `-Verbose` ile çalıştırmamı söyledi, asıl hata mesajı çıktı: `Urun` için primary key (birincil anahtar) yok. Mesaj İngilizce olduğu için yapay zekâ çevirdi
 - Primary key'in her ürünün kimlik numarası olduğunu, EF Core'un `Id` adlı özelliği otomatik kimlik yaptığını yapay zekâ anlattı. `Urun` sınıfına `public int Id { get; set; }` satırını diğer özelliklere bakarak ben yazdım
 - `Add-Migration` çalışınca `Migrations` klasörü ve plan dosyası çıktı. Dosyayı okudum (`CreateTable`, sütunlar, `PrimaryKey`), içini değiştirmedim. Migration'ın ne olduğunu iki kez sordum: plan (mimarın çizdiği plan), `Update-Database` ise inşaat. `Update-Database` komutunu yapay zekâ verdi, ben çalıştırdım, sonunda `Done.` yazdı
 - SSMS'te Refresh yapınca `StokTakipDb` veritabanı çıktı. Ben yazmadım, kodum kurdu. Tabloyu açıp Design ile sütunlara baktım: Id (anahtar simgeli), Ad, Marka, Fiyat, StokAdedi, benim `Urun` sınıfımın aynısı
 - Bu konu bana direkt karışık geldi. Yapay zekâ konuyu dört cümleye indirdi: sınıf tablo kalıbı, `DbContext` kapı görevlisi, `Add-Migration` plan, `Update-Database` inşaat. Kalıpları unutmamak için yapay zekâ notlarıma EF Core bölümünü ekledi, ben okuyup onayladım
-
+ 
 ### Versiyon 13: Ürünleri veritabanına koymak
-
+ 
 - Görevliyi çağıran `StokDbContext db = new StokDbContext();` satırını `Urun sut = new Urun();` kalıbına bakarak ben yazdım
 - İlk denemede ürünü koymak yerine `urunler = db.Urunler.List();` yazdım (okumaya çalışmışım, `.List()` diye komut da yok). Yapay zekâ düzeltti: `urunler.Add(sut)` kalıbında `urunler` yerine `db.Urunler` yazılacak. `db.Urunler.Add(sut);` satırını ben yazdım. `db.SaveChanges();` satırını yapay zekâ gösterdi (sepete koymak ile kasaya gitmek benzetmesi: `Add` sepete koyar, `SaveChanges` kaydeder)
 - Programı bir kere çalıştırıp SSMS'te `Select Top 1000 Rows` ile baktım: Süt `Id = 1` ile tabloda. `Id`'yi ben vermedim, veritabanı verdi
 - Aynı satırlar her çalıştırmada tekrar çalışıp ürünü ikinci kez ekleyeceği için satırları yorum satırı yaptım
 - Ekmek, Peynir ve Yoğurt'un satırlarını çalıştırmadan yorum yapmıştım, bu yüzden tabloda sadece Süt vardı. Çalıştırdığım hâlde bir şey olmamasının `//` yüzünden olup olmadığını sordum, evet. Satırları açıp bir kere çalıştırdım, sonra tekrar yorum yaptım. Tabloda dört ürün göründü (Id 1-4)
-
+ 
 ### Versiyon 14: Ürünleri veritabanından okumak
-
+ 
 - Menü ve LINQ satırları hâlâ `urunler` listesini kullandığı için listeyi veritabanından doldurdum: `List<Urun> urunler = db.Urunler.ToList();`. `ToList()` komutunu yapay zekâ gösterdi, satırı ben yazdım
 - İlk denemede kutunun adını `urunlerDb` yapmıştım. Aşağıdaki kodlar `urunler` adını kullandığı için hata verecekti, yapay zekâ fark ettirdi, adı geri `urunler` yaptım
 - Menüden `1` ile listeleyince dört ürün de (Süt, Ekmek, Peynir, Yoğurt) veritabanından geldi. Eski `urunler.Add(...)` satırları artık kullanılmıyor, `Where`, `FirstOrDefault` ve `foreach` satırlarını değiştirmem gerekmedi
-
+ 
 ### Versiyon 15: Stok güncellemeyi kalıcı yapmak
-
+ 
 - Menü 3'te stok güncelleyince sadece bellekteki ürün değişiyordu, veritabanı haberdar değildi. Hangi satırın eksik olduğunu ilk tahminimde `StokAdedi` dedim (yanlış, o ürünün özelliği). Yapay zekâ sepet ve kasa benzetmesini hatırlattı ve boşluk doldurma ipucu verdi (`db. ______ ();`), `db.SaveChanges();` satırını ben tamamladım
 - Satırı doğru yere koydum: `bulunanUrun.StokAdedi = yeniStokAdedi;` satırından sonra, `TryParse`'ın `if`'inin içine. Geçersiz sayıda kaydedilecek bir şey olmadığı için `else`'e koymadım
 - Test ettim: Peynir'in stoğunu 80 yaptım, programı kapatıp açtım, Peynir hâlâ 80 çıktı. Aşama 1'in en büyük eksiği (veriler kalıcı değil) çözüldü
-
+ 
 ### Versiyon 16: Ürün ekle menüsü
-
+ 
 - Yeni menü seçeneğini yapay zekâ önerdi (Versiyon 7'de de önermişti, ben bilerek eklememiştim), bu sefer veritabanına yazma pratiği için kabul ettim. Ürün Ekle 4, Çıkış 5 oldu
 - Menü yazısını ve çıkış numarasını değiştirdim ama `while (secim != "4")` şartını unuttum, 5 yazınca program kapanmadı (Versiyon 9'daki hatanın aynısı). Yapay zekânın yardımıyla `while` şartını ve çıkış `else if`'ini 5 yaptım. Çıkış numarasının iki yerde geçtiğini artık biliyorum
 - Formdaki soruları (ad, marka, fiyat, stok) ve `ReadLine` satırlarını kendim yazdım. Fiyat ve stok için `TryParse` kalıbını Versiyon 10'dan ve MarketSistemi'nden biliyordum ama karıştırdım: stok için `decimal.TryParse` yazdım, `out` kutularını yanlış yere koydum, `intstokSayisi` (boşluk eksik) yazdım. Yapay zekâ her `TryParse` satırındaki üç kutuyu (metin kutusu, bool kutusu, sayı kutusu) bir tabloyla gösterdi, düzeltmeyi ben yaptım
@@ -147,9 +147,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Bu satırı neden eklediğimizi tam anlamamıştım, sordum. Yapay zekâ depo (veritabanı) ve tepsi (liste) benzetmesiyle anlattı: `db.` satırı depoyu, `urunler.` satırı tepsiyi değiştirir, ikisi ayrı yerdir. Benzetmeyle oturdu. Kontrol sorusuna (program kapanıp açılınca Muz listede olur mu) doğru cevap verdim: tepsi açılışta depodan dolduğu için evet
 - Test ettim: Muz eklendi ve listede göründü, fiyat ve stok yerine `abc` yazınca "Geçersiz fiyat veya stok adedi" çıktı ve ürün eklenmedi, programı kapatıp açınca ürünler yerinde durdu. Testte ilk Muz'u iki kez eklediğim için iki Muz oldu
 - Commit: "Urun ekleme menusu eklendi". Push ederken Visual Studio "uzaktaki sürüm senden önde" dedi (README ve GELISIM'i GitHub'dan düzenlemiştim). "Pull then Push" ile çözdüm
-
+ 
 ### Versiyon 17: Ürün sil menüsü
-
+ 
 - Ürün silme seçeneğini kendim istedim. Ürün Sil 5, Çıkış 6 oldu. Bu sefer menü yazısını, `while (secim != "6")` şartını ve çıkış `else if`'ini ilk seferde doğru güncelledim
 - Silinecek ürünün adını soran satırları ve `ReadLine`'ı kendim yazdım. Ürünü bulmak için yapay zekâ menü 3'teki `FirstOrDefault` satırını hatırlattı, kutunun adını (`silinecekUrun`) koyarak ben yazdım. Bu satırın neden gerektiğini sordum: silmeden önce kullanıcının yazdığı yazıdan listedeki gerçek kartı bulmak gerekiyor (rafta yoğurdu bul, sonra çıkar). `if (bulunanUrun != null)` ve `else` ("Bulunamadı") kontrolünü menü 3'e bakarak ben yazdım
 - Silmek için `Remove` adını yapay zekâ ipucuyla söyledi (`Add`'in tersi). Ekleme gibi silmede de iki yerden çıkarmam gerektiğini (depo ve tepsi) ve en sonda `SaveChanges` gerektiğini yapay zekâ söyledi. Satırları (`db.Urunler.Remove(bulunanUrun);`, `urunler.Remove(bulunanUrun);`, `db.SaveChanges();`, "Ürün Silindi" mesajı) ben yazdım
@@ -157,9 +157,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Test ettim: "Muz" yazınca ilk Muz silindi (iki Muz vardı, yalnızca ilk bulunan gitti), listede bir Muz kaldı, `abc` yazınca "Bulunamadı" çıktı, programı kapatıp açınca silinen ürün geri gelmedi (veritabanından gerçekten silindi)
 - Commit: "Urun silme menusu eklendi"
 - Programın artık ekleme, listeleme, güncelleme ve silme işlemlerinin dördünü de yaptığını fark ettim
-
+ 
 ### Versiyon 18: Veritabanı hataları için try-catch ve kodu baştan okumak
-
+ 
 - Bir sonraki konu olarak `try-catch`'i yapay zekâ önerdi (README'deki eksikler listesinden), ben de bu konuyu bitirmek istedim. Fikri: veritabanı kapalıyken program çökmesin
 - Menü 5'ten başladık. Önce hangi satırların veritabanıyla konuştuğunu tahmin etmem istendi, ben `FirstOrDefault` satırlarını söyledim (yanlış, onlar `urunler` listesine bakıyor, hafızada). Yapay zekâ asıl veritabanına giden satırın `db.SaveChanges();` olduğunu söyledi. `try { } catch { }` kalıbının iskeletini yapay zekâ gösterdi
 - İlk denememde `try`'ı `if` bloğuna sardım ama `else`'i `catch`'in arkasına yazdım (hata verirdi) ve `catch`'in içini boş bıraktım. Yapay zekâ iki sorunu söyledi: `else`, `if`'inin hemen arkasında ve `try`'ın içinde olmalı, boş `catch` hata olunca hiçbir şey yazmaz. Düzeltmeyi ben yaptım, `catch`'e "Ürün silinirken veritabanı hatası oluştu" mesajını yazdım
@@ -175,9 +175,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Soruların bazılarına doğru, bazılarına kısmen doğru cevap verdim: `urunler` ile depo farkını doğru söyledim (tepsi geçici, depo kalıcı), `//` ile başlayan satırın çalışmadığını bildim, ürün bulunamazsa kutuda ne olduğunu sorduğunda ekrana yazılan mesajı söyledim (doğrusu: kutuda `null` var), `abc` yazınca çökmemesinin sebebini `try-catch` sandım (doğrusu: `TryParse` `false` döner, `catch`'e sıra gelmez), geçersiz menü seçiminde ekranda yazan mesajı kendi kelimelerimle söyledim (doğrusu: "Geçersiz seçim")
 - Yapay zekâ benim için notlarıma `try-catch` (menülerde ve açılışta) ve "önce depo, sonra tepsi" başlıklarını ekledi (11, 12, 13). Menü 3'teki bilinen eksiği ve çözüm fikrini notlardan çıkarmasını ben istedim, çünkü notlarda unutmak istemediğim bilgiler olmalı, bilinen eksik README ve GELISIM'e ait
 - Commit'ler: "Silme menusune try-catch eklendi", "Ekleme ve guncelleme menulerine try-catch eklendi", "Acilista veritabani baglantisi icin try-catch eklendi", "Liste guncellemesi SaveChanges sonrasina alindi"
-
+ 
 ### Versiyon 19: Menü 3'ün geri koyma satırı ve kodu metotlara bölmek
-
+ 
 - Menü 3'ü bitirmeye devam ettim. Yapay zekâ sorunu kısaca tekrar anlattı (`SaveChanges` hata verirse tepsideki etiket yeni sayıyı gösterir, depoda eski sayı kalır) ve `catch` içine etiketi eski sayıya geri çeviren tek bir satır yazmamı istedi
 - Önce yönü ters anladım (`eskiStok`'u değiştireceğimi sandım). Yapay zekâ atama satırında sol tarafın değişen, sağ tarafın konan değer olduğunu `bulunanUrun.StokAdedi = yeniStokAdedi;` satırıyla gösterdi ve boşluk doldurma ipucu verdi (`______ = ______;`). `catch`'in içine `bulunanUrun.StokAdedi = eskiStok;` satırını ben yazdım, mesajın üstüne, doğru yere koydum
 - Normal yolu test ettim (Peynir'in stoğunu 120'den 350'ye çektim, listede 350 göründü, hiçbir şey bozulmadı). Hata yolunu gerçekten denemek için yapay zekâ SQL Server servisini durdurmayı önerdi, zahmetli olduğu için denemeden geçtik. Bu yüzden `catch`'in içindeki satırın çalıştığını kendi gözümle görmedim, mantığına güveniyorum
@@ -193,9 +193,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Menü 5'i kendim yaptım: metodu (`UrunSil(string silinecekUrun)`) `try-catch` ve "önce depo, sonra tepsi" sırasıyla taşıdım, `bulunanUrun`'u `try`'ın dışında açtım, menüde çağrıyı yazdım. Karpuz'u silerek test ettim (silindi, listeden gitti)
 - Bu sürümde bir şeyi yeniden gördüm: metodun içi menüdeki kutuları göremez (kapsam, Versiyon 18'deki oda benzetmesiyle aynı fikir). Malzeme metoda parametre olarak verilir. Menü ve metot ayrımını (soran kısım menüde, kaydeden kısım metotta) menü 4'te zor oturttum
 - Commit'ler: "Menu 3 hata olunca eski stok geri konuyor", "Urunleri listeleme metoda tasindi", "Urun arama metoda tasindi", "Stok guncelleme metoda tasindi", "Urun silme metoda tasindi". Menü 4'ün metoda taşınması ayrı bir commit olmadan "Urun silme metoda tasindi" commit'ine girdi
-
+ 
 ### Versiyon 20: Metotları UrunServisi sınıfına taşımak
-
+ 
 - Metotları bölünce bunları bir sınıfa koymanın mümkün olup olmadığını sormuştum. Yapay zekâ mümkün olduğunu, biraz daha zor olduğunu (alan ve constructor gerekir) söylemişti. Sonra sınıfa taşımak mı, başka bir konuya devam etmek mi konusunu konuştuk. Yapay zekâ sınıfa taşımayı ve HTML/CSS'i daha sonraya bırakmayı önerdi. Ben hemen taşımak istedim (yapay zekânın önerisinden farklı karar verdim)
 - Fikri yapay zekâ garson (menü) ve mutfak (metotlar) benzetmesini sürdürerek anlattı: mutfak ayrı bir sınıf olacak, kendi kapı görevlisini (`db`) ve kendi tepsisini (`urunler`) kendi rafında tutacak. Sınıfın içinde tutulan bu kutulara alan (field) deniyor
 - Yeni dosyayı (`UrunServisi.cs`) Add → Class ile ekledim, `public class UrunServisi` satırı bende hazır geldi. İki alanı yapay zekâ söyledi (`private StokDbContext` ve `private List<Urun>`), adlarını `_db` ve `_urunler` olarak ben yazdım (yapay zekâ alt çizgi önermemişti, sonra bunun alanlar için yaygın bir alışkanlık olduğunu söyledi). Neden `private` olduğunu sordum: malzemeye sadece mutfak dokunsun, garson (menü) mutfaktan metotlar üzerinden istesin
@@ -209,9 +209,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Taşıdıktan sonra menü 3'te geçersiz stok (`abc`) yazmayı denemedim, sadece olmayan ürünü ve geçerli sayıyı denedim (bu test Versiyon 24'te yapıldı). `catch`'in geri koyma yolu da hâlâ gerçek bir kesintiyle denenmedi
 - Commit: "Metotlar UrunServisi sinifina tasindi". GitHub'da bir de "Merge branch 'master'..." commit'i göründü, çünkü GELISIM ve README'yi GitHub'dan düzenlemiştim, Visual Studio iki geçmişi birleştirdi
 - Bu sürümde sınıf, alan (field), constructor, `public` / `private` ve parametre ile alan farkı gibi nesneye yönelik temel şeyleri gerçek bir projede kullandım. Constructor'ın içi (`_db = db;`) ve nesneyi `Program.cs`'te oluşturan satır bana zor geldi
-
+ 
 ### Versiyon 21: LINQ Count, Any, Select, aynı isim kontrolü ve ürün özeti
-
+ 
 - LINQ'ya devam ettik. `Count`, `Any` ve `Select` konularını önce `Program.cs`'in altındaki deneme alanında (menüden sonra çalışan satırlar) denedik. Konuları ve sırayı yapay zekâ belirledi, satırları ben yazdım
 - `Count`: Önce `Console.WriteLine(urunler.Count + " adet ürün listelendi.");` yazdım. Bu, listenin kendi sayacı (parantezsiz `Count`). Şartlı saymayı kafamda kuramadım, yapay zekâ boşluk doldurma ipucu verdi (`urunler.Count(urun => urun.______ > ____)`). Önce fiyata göre (`Fiyat > 100`), sonra stoğa göre yazdım. `=>` işaretinin "büyük" anlamına gelmediğini, "her ürün için şunu yap" demek olduğunu öğrendim, büyüklük `>` ile kontrol edilir
 - `>` ile `>=` farkını çıktıda gördüm: stoğu `> 100` olan 4 ürün, `>= 100` olan 5 ürün çıktı, çünkü Süt'ün stoğu tam 100
@@ -230,9 +230,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Commit: "Ayni isim kontrolu ve urun ozeti menusu eklendi". İlk seferde sadece commit all'a basıp push'u unuttum, sonra push yaptım. GitHub'da yine bir "Merge branch 'master'..." commit'i göründü (GELISIM ve README'yi GitHub'dan da düzenlediğim için). Konu konu commit atmayı bu sürümde iki kez atladım, hepsi tek commit'e girdi. Küçük adımlarla commit atmak daha iyi
 - README'yi bu sürüme göre güncelledim (yapay zekâ tam sürümü hazırladı, ben yapıştırdım). README'deki "aynı adda ürün eklenmesini engelleyen kontrol yok" sınırlaması artık yok, yerine "büyük / küçük harfe duyarlı" sınırlaması geldi
 - Bu sürümde `Count`, `Any` ve `Select`'i gördüm, `Any`, `Count` ve `Where`'i gerçek menüde kullandım. Lambda (`=>`) ve `=`, `==`, `=>` farkı hâlâ bana karışık geliyor. Metot yazarken parantezin neden boş kaldığı (parametre ile sınıfın kendi rafı) tekrar oturdu
-
+ 
 ### Versiyon 22: String işlemleri (ToLower, Trim, Contains)
-
+ 
 - Konu sırasını (string işlemleri, tablolar arası ilişki, Dictionary, miras) bir yol haritasına ve iş ilanlarında sık geçen konulara bakarak yapay zekâ önerdi, ben kabul ettim. İlk konu, Sınırlamalar listesindeki arama, ekleme, güncelleme ve silmenin büyük / küçük harfe duyarlı olması ve boşlukları temizlememesiydi
 - Büyük / küçük harf: `ToLower()` komutunu ve neden gerektiğini (`peynir` ile `Peynir`'in farklı yazı sayılması) yapay zekâ gösterdi. Arama satırını ben yazdım. İlk denememde `ToLower()`'ı `FirstOrDefault` komutuna ekledim (`_urunler.FirstOrDefault.ToLower()(...)`), ikincisinde takma ada ekledim (`urun.ToLower() => ...`) ve sağ tarafta `aranacakUrun`'a eklemeyi unuttum. İpuçlarıyla doğrusunu yazdım: `urun.Ad.ToLower() == aranacakUrun.ToLower()`. `peynir`, `Peynir` ve `PEYNİR` ile test ettim, üçü de bulundu
 - Boşluklar: `Trim()` komutunu yapay zekâ gösterdi. Hangi tarafa ekleneceğini sorunca iki tarafa da eklenmesi gerektiğini söyledim (ürün adında da, kullanıcının yazdığı yazıda da boşluk olabilir). İlk yazdığım satırda sağ tarafa `Trim()` eklemeyi unuttum, yapay zekâ fark ettirdi. `Trim().ToLower()` gibi komutların arka arkaya (zincirleme) çalıştığını öğrendim. Başta ve sonda boşluklu, büyük harfli yazılarla test ettim, hepsi bulundu
@@ -242,9 +242,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Notlar: C# notlarıma zincirleme, `Contains`'in hangi yazıda çalıştığı, `==` ile `Contains` farkı ve `FirstOrDefault` ile kısmi arama örneğini yapay zekâ ekledi. Ayrıca silme örneğindeki eski kodu güncelledim
 - Commit'ler: "Urun aramada buyuk kucuk harf farki kaldirildi", "Urun aramada Trim eklendi, bosluk sorunu giderildi", "Urun aramada Contains ile kismi arama eklendi", "Ayni isim kontrolu buyuk kucuk harf ve bosluga duyarsiz yapildi", "Stok guncellemede isim karsilastirmasi buyuk kucuk harf ve bosluga duyarsiz yapildi", "Urun silmede isim karsilastirmasi buyuk kucuk harf ve bosluga duyarsiz yapildi"
 - Bu sürümde `ToLower()`, `Trim()` ve `Contains()` komutlarını gerçek projede kullandım. Zorlandığım yerler: `Contains`'in hangi yazının üzerinde çalışacağı, parantezleri saymak ve arama (`Contains`) ile aynı mı kontrolü (`==`) farkı
-
+ 
 ### Versiyon 23: Kategori tablosu, tablolar arası ilişki ve Include
-
+ 
 - Sırada tablolar arası ilişki vardı. Fikri yapay zekâ market rafı benzetmesiyle anlattı: ürünün üstünde sadece raf numarası (`KategoriId`) yazar, rafın adı ayrı bir tabloda (`Kategori`) durur. Böylece "Süt Ürünleri" yazısı her ürüne tek tek yazılmaz
 - `Kategori` sınıfı: İlk denememde `Urun` sınıfının içine içi boş süslü parantezli bir `Kategori` özelliği yazdım ve tek bir `string kategori` özelliği yazdım. Yapay zekâ `Kategori`'nin ayrı bir sınıf olması gerektiğini, iki özelliği (`Id` ve `Ad`) olacağını söyledi. Ayrı dosyaya `Kategori` sınıfını ben yazdım (`Id` ve `Ad`)
 - `KategoriId`: Önce `string` yazdım (sayı olması gerekiyordu), sonra `Kategori` sınıfının içine yazdım (ürüne ait olduğu için `Urun`'a gitmeliydi). Yapay zekâ "çok olan tarafta numara durur" fikrini öğrenci kartı benzetmesiyle anlattı: öğrencinin kartında sınıf numarası yazar, sınıfın kartında öğrenci numarası yazmaz. `Urun.cs`'e `public int KategoriId { get; set; }` satırını ben yazdım
@@ -262,9 +262,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Notlar: C# notlarıma EF Core'un 17. maddesini (ilişki, `KategoriId` ve `Kategori`, yabancı anahtar, `Include`, menüde kategori seçtirmek) ve migration komutlarıyla ilgili üç satırı yapay zekâ ekledi
 - Commit'ler: "Kategori tablosu eklendi, Urun'e KategoriId eklendi (migration)", "Meyve kategorisi eklendi", "Urunler kategorilere baglandi (KategoriId atandi)", "Urun ile Kategori arasinda iliski kuruldu (migration)", "Urun listesinde kategori adi gosterildi (Include)", "Urun eklerken kategori secimi eklendi"
 - Bu sürümde iki tablo arasındaki bağı (`KategoriId` ve `Kategori`), yabancı anahtarı ve `Include`'ı gördüm. Zorlandığım yerler: ürünün kendi `Id`'si ile `KategoriId`'yi karıştırmak, `Include`'ın neden gerektiği, tablolar arası ilişkinin genel resmi, komutları tek tek yazmak
-
+ 
 ### Versiyon 24: Kontrolleri sorulardan hemen sonraya almak
-
+ 
 - Sınırlamalar listesindeki "kategori geçerli değilse bunu en sonda öğreniyoruz, aynı isim kontrolü de en sonda yapılıyor" maddesini çözmek için. Fikri (her cevabı sorusunun hemen altında kontrol etmek, geçersizse menüye dönmek) yapay zekâ söyledi
 - Aynı isim kontrolü: `UrunServisi.cs`'teki `urunVarMi` satırına bakmamı yapay zekâ söyledi. Menü 4'te ad sorusunun hemen altına `bool urunVarMi = urunler.Any(...)` satırını `Trim().ToLower()` ile o satıra bakarak ben yazdım (satırın kalıbını yapay zekâ gösterdi, uyarlamayı ben yaptım). `if (urunVarMi)` ve uyarı mesajını ben yazdım. Uyarıdan sonra menüye dönmek için `continue;` gerektiğini, `return;` yazarsam bütün programın biteceğini yapay zekâ anlattı (menü `while` döngüsünün içinde olduğumuz için). `continue;` satırını ben yazdım
 - Fiyat ve stok: `TryParse` satırlarını her sorunun hemen altına taşıdım (kod yukarıdan aşağı çalıştığı için `if`'ten önce hesaplanmaları gerekiyor). `if (!fiyatGecerli)` ve `if (!stokGecerli)` bloklarını ("Geçersiz fiyat", "Geçersiz stok adedi", `continue;`) ben yazdım. `!` (değil) işaretini ve `true` iyi haber olan kutularda `!` ile kötü durumu yakalamayı yapay zekâ gösterdi. `urunVarMi` gibi `true` kötü haber olan kutularda `!` gerekmediğini ayrıca anlattı
@@ -275,9 +275,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Notlar: C# notlarıma `int` ile `Int32` aynı şey notunu, `!` kurallarını ve menüde `continue` ile `return` farkını yapay zekâ ekledi
 - Commit'ler: "Urun eklerken ayni isim kontrolu one alindi", "Urun eklerken fiyat, stok ve kategori kontrolleri one alindi"
 - Bu sürümde `continue`, `!`, `||` ve `Count == 0` kalıplarını gerçek projede kullandım. Zorlandığım yerler: `!` işaretinin ne zaman kullanılacağı, `!` ile `Count` karıştırmak, menüde `continue` ile `return` farkı
-
+ 
 ### Versiyon 25: Dictionary ile kategori özeti
-
+ 
 - Sırada `Dictionary` vardı. Fikri yapay zekâ anlattı: `List` sırayla gezmek için, `Dictionary` etiketle bulmak ve saymak için. "Her kategoride kaç ürün var" özetinde kategori adı etiket, ürün sayısı değer. Hangi türlerin gerekeceğini sorularla buldurdu: etiket yazı (`string`), değer sayı (`int`). İlk denememde `Dictionary<int, int>` yazdım (etiket kategori adı olacağı için `<string, int>` olmalıydı), düzelttim
 - Metoda (`KategoriOzeti`) ve sözlüğü (`kategoriSayilari`) açan satırı ben yazdım, `UrunServisi.cs`'e koydum. Parantezin boş kaldığını Versiyon 21'den hatırladım (liste mutfağın kendi rafında)
 - Sayma mantığı: "Kategori sözlükte yoksa 1 yaz, varsa 1 artır". `ContainsKey` komutunu yapay zekâ ipucuyla gösterdi (bunu kendi kendime bulamazdım). `if (!kategoriSayilari.ContainsKey(urun.Kategori.Ad))` satırını boşluk doldurma kalıbıyla yazdım (ilk denemede `!urun.Kategori.Ad` yazmıştım, sözlüğe sormam gerekiyordu). `kategoriSayilari[urun.Kategori.Ad] = 1;` satırını ben yazdım. `else` kolunda `++` ile artırmayı unutmuştum, yapay zekâ ipucuyla gösterdi, satırı ben tamamladım. `urun.Kategori.Ad`'ın dolu gelmesi `Include` sayesinde (Versiyon 23)
@@ -287,9 +287,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Notlar: C# notlarının "Diziler ve listeler" bölümüne `Dictionary` notunu yapay zekâ ekledi
 - Commit: "Kategori ozeti menusu eklendi (Dictionary)"
 - Bu sürümde `Dictionary`'yi, `ContainsKey`'i ve sözlükte sayma kalıbını gerçek projede kullandım. Metodu ve mantığı ben yazdım, ama `ContainsKey` ve `++` yapay zekâ ipucuyla geldi. Konu bana zor geldi: `Dictionary`'nin ne işe yaradığı, türlerin (`<string, int>`) neye göre seçildiği ve sayma mantığı
-
+ 
 ### Versiyon 26: Miras (BaseEntity)
-
+ 
 - Sırada miras vardı. Fikri yapay zekâ iki dükkânın kapısındaki aynı numara tabelası benzetmesiyle anlattı: ortak şeyi tek bir temel sınıfta tutmak, diğer sınıflar ondan alsın. `Urun.cs` ve `Kategori.cs`'e bakıp ortak özellikleri bulmam istendi. İki dosyayı da gönderdim, ortak olanların `Id` ve `Ad` olduğunu yapay zekâ söyledi
 - Temel sınıfı ekledim: Add → Class'ı Solution'a sağ tıklayıp aradım (yanlış yer), projeye sağ tıklamam gerektiğini yapay zekâ söyledi. Sınıfın adını (`BaseEntity`) yapay zekâ verdi. Adın ne demek olduğunu sordum: Base temel, Entity de EF Core'da veritabanında tablosu olan sınıf demek, ortak temel anlamında. Ad zorunlu değil, alışkanlık
 - `BaseEntity`'ye `Id` satırını `Urun.cs`'e bakarak yazdım. İkinci satırı önce türsüz ve adsız yazdım (`public string { get; set; }`), sonra `Name` yazdım (projede özellik adı `Ad`). Yapay zekâ ikisini fark ettirdi, `Ad`'ı ben yazdım
@@ -299,9 +299,9 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - Notlar: C# notlarım için miras not bloğunu yapay zekâ verdi (sınıflarla ilgili bölüme)
 - Commit: "Urun ve Kategori icin ortak BaseEntity sinifi eklendi (miras)"
 - Bu sürümde miras, temel sınıf ve `:` işaretinin iki yerde aynı anlama geldiğini (`DbContext` ve `BaseEntity`) gördüm. Zorlandığım yerler: `BaseEntity` adının anlamı, yeni dosyayı doğru yere (projeye) eklemek
-
+ 
 ### Versiyon 27: Menüden kategori eklemek ve Select denemesini kaldırmak
-
+ 
 - Sınırlamalar listesindeki "kategoriler menüden eklenemiyor" maddesini çözmek için. Fikri yapay zekâ önerdi (yeni kurulumda tablolar boş geldiği için de işe yarıyor). Menüye `8-) Kategori Ekle` geldi, çıkış 9 oldu
 - Kullanıcıdan sadece adın istenmesi gerektiğini (`Id`'yi veritabanı verir) kod yazarak gösterdim: `else if (secim == "8")` bloğunu, soruyu ve `ReadLine` satırını ben yazdım
 - Aynı ad kontrolü: `urunVarMi` satırına bakmamı yapay zekâ söyledi, adı ben seçtim. `bool kategoriVarMi = kategoriler.Any(...)` satırını `Trim().ToLower()` ile o satıra bakarak yazdım (yapay zekâ `ayniAdVarMi` gibi başka bir ad önermişti, ben `kategoriVarMi` kullandım, ayrı blokta olduğu için çakışmadı). `if` bloğunu ve `continue;` satırını ben yazdım
@@ -313,18 +313,39 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - `Program.cs`'in altındaki `Select` denemesi menüden çıkınca çalışıp ürün adlarını yazdırıyordu (bilinen sınırlamalardan biri). Satırları Ctrl+K, Ctrl+C ile yorum satırı yaptım, çıkışta artık sadece "Çıkış yapılıyor..." yazıyor
 - Commit: "Menu cikisindan sonra calisan Select denemesi yorum satiri yapildi". Kategori ekleme kodunu ayrı commit'lemeyi unuttum, bu commit'e girdi (commit mesajı sadece `Select` değişikliğini söylüyor)
 - Bu sürümde `Any`, `try-catch` ve "önce depo, sonra tepsi" kalıplarını yeni bir menüde tek başıma uyguladım. Zorlandığım yerler: `try-catch`'in hangi dosyaya ve hangi satırlara gireceği, tepsiye ekleme satırını unutmak
-
+ 
+### Versiyon 28: Kategori eklemeyi UrunServisi'ne taşımak, temizlik, veritabanı kesintisi testi ve boş ad kontrolü
+ 
+- Sınırlamalar listesindeki "kategori ekleme (menü 8) `UrunServisi`'ne taşınmadı" maddesini çözmek için. Fikri yapay zekâ söyledi, ben kabul ettim. Diğer menülerin işi `UrunServisi`'nde, menü 8'in kodu ise `Program.cs`'te duruyordu. Metodun adını (`KategoriEkle`) yapay zekâ önerdi, boş metodu ben yazdım ve `UrunEkle` gibi adı parametre olarak alsın diye `string kategoriAdi` parametresini kendim ekledim
+- `KategoriEkle` kategori listesine bakacaktı ama `UrunServisi`'nde sadece `_db` ve `_urunler` vardı. Yapay zekâ kategori rafının eksik olduğunu söyledi ve üç adımı verdi: alan, constructor parametresi, atama. `_urunler` için yazdıklarıma bakarak yapmamı istedi. Alanı (`private List<Kategori> _kategoriler;`) yazdım ama sonuna yanlışlıkla bir `>` koymuştum, ayrıca `_urunler` alanını metotların altına ikinci kez yazmıştım. Visual Studio "Ambiguity between 'UrunServisi._urunler' and 'UrunServisi._urunler'" hatası verdi (ekran görüntüsü gönderdim). Yapay zekâ aynı alanın iki kez tanımlandığını söyledi, fazla satırı sildim ve alanları dosyanın üstüne taşıdım. Diğer alanlarda `private` olmadığını sanmıştım, yapay zekâ dosyada zaten olduğunu gösterdi
+- Constructor'ın içi bana yine zor geldi. Yapay zekâ boşluk doldurma ipucu verdi, parametreyi (`List<Kategori> kategoriler`) ve atama satırını (`_kategoriler = kategoriler;`) ben yazdım. Constructor'ı `KategoriEkle`'nin içine mi yazacağımı sordum: constructor metodun içine değil, sınıfın üst kısmında ayrı durur. Neden bu kadar adım gerektiğini de sordum, yapay zekâ nedenini yeniden anlattı: metot kategori listesine bakacak, liste mutfağa kapıdan (constructor) teslim ediliyor
+- `Program.cs`'te `new UrunServisi(db, urunler)` satırı kırmızı yandı (artık üçüncü parametreyi bekliyor), `kategoriler`'i ben ekledim
+- Menü 8'in kodunu (aynı ad kontrolünden `catch`'e kadar) `Program.cs`'ten kopyalayıp metoda yapıştırdım. Sorular menüde kalacaktı, yapay zekâ hangi kısmı kopyalayacağımı söyledi. İsimleri değiştirdim: `db` → `_db`, `kategoriler` → `_kategoriler`, `yeniKategoriAd` → `kategoriAdi`. `continue;` metotta döngü olmadığı için `return;` olmalıydı, bunu yapay zekâ ipucuyla düzelttim (`UrunEkle`'de de aynısı vardı). Kopyalarken metodun kapanış parantezi eksik kalmıştı, yapay zekâ fark ettirdi. Dosyanın başındaki `using Microsoft.IdentityModel.Tokens;` satırını da yapay zekâ gösterdi (muhtemelen Visual Studio'nun önerisiyle eklenmişti, projede kullanılmıyor), sildim
+- Menü 8'i sadeleştirdim: soru ve `ReadLine` kaldı, çağrıyı (`urunServisi.KategoriEkle(yeniKategoriAd);`) ben yazdım
+- Test ettim: `Test` kategorisini ekledim, `test ` (küçük harf ve sondaki boşlukla) yazınca "Bu İsimde Kategori Mevcut" çıktı, programı kapatıp açınca menü 4'teki kategori listesinde `Test` göründü. Commit: "Kategori ekleme UrunServisi sinifina tasindi"
+- `Program.cs` temizliği: Menünün altındaki yorum satırı yapılmış eski LINQ denemelerini (`pahaliUrunler`, `pahalidenUcuza`, `bulunanUrun`, `toplamStok`, `markaGruplari`, `adlar` gibi) silinecek olarak ben işaretledim, yapay zekâ doğruladı. Neden yazmıştık diye sordum: yeni bir şeyi menüye koymadan önce denemek içindi, işe yarayanlar (`Where`, `Count`, `FirstOrDefault`) zaten gerçek menülerde kullanılıyor. Üstteki kategori ekleme denemelerini (`unluMamulleri` ve yarım kalmış `Ekmek` bloğu) ve ürün kartı satırlarını (`sut`, `ekmek`, `peynir`, `yogurt`) yapay zekâ gösterdi, neden sildiğimizi sordum (kullanılmıyorlar, veritabanına ekleyen satırlar zaten yorumdu, ürünler veritabanında duruyor). Hepsini sildim, derleyip çalıştırdım, menü 1'de sekiz ürün de listelendi. Commit: "Program.cs tarafindaki kullanilmayan satirlar temizlendi"
+- Veritabanı kesintisi testi: Versiyon 19'da atladığımız gerçek kesinti testini bu sefer yaptım. Programı açıp `services.msc`'den SQL Server servisini durdurdum. Önce açılışta bağlantı kurulamayınca "Veritabanı bağlantısı kurulamadı..." mesajıyla programın düzgün kapandığını gördüm. Sonra servis çalışırken programı açıp servisi durdurdum ve menü 8'i denedim: "Kategori eklenirken veritabanı hatası oluştu" çıktı, program çökmedi
+- Yapay zekâ bir tuzak olabileceğini söyledi ve nasıl deneyeceğimi anlattı: servisi tekrar başlatıp program açıkken başka bir kategori eklemek. Ekledim (`Kontrol`), programı kapatıp açınca menü 4'te hata veren `deneme` kategorisi de listedeydi. Nedeni (yapay zekâ anlattı): `Add` nesneyi EF Core'un takip listesine (sepete) koyuyor, `SaveChanges` başarısız olunca nesne orada kalıyor ve sonraki başarılı `SaveChanges` onu da yazıyor. Kullanıcıya "eklenemedi" demiştik ama sonradan eklenmişti. Bu hatayı kendi başıma düşünmedim, yapay zekânın önerdiği test ortaya çıkardı, düzeltmeyi ben yazdım
+- Çözüm: `catch` içinde nesneyi takip listesinden çıkarmak. `KategoriEkle`'de `_db.Kategoriler.Remove(yeniKategori);` satırını `UrunSil`'deki `Remove` kalıbından yazdım. `Add` edilip henüz kaydedilmemiş bir nesne için `Remove` veritabanına gitmez, sadece takip listesinden çıkarır
+- `UrunEkle`'de aynı sorun vardı. İlk denememde `Remove` satırını ürünü adıyla `_urunler` listesinde arayarak yazdım. Yapay zekâ bunun hata anında çökeceğini söyledi: `_urunler.Add(yeniUrun)` satırı `SaveChanges`'ten sonra geldiği için ürün listede henüz yok, `FirstOrDefault` `null` döner, `Remove(null)` `catch`'in içinde programı çökertir. Ayrıca `yeniUrun` `try`'ın içinde tanımlı olduğu için `catch` onu göremezdi (Versiyon 18'deki kapsam konusu). `Urun yeniUrun = new Urun();` satırını `try`'ın üstüne taşıdım, `catch`'e `_db.Urunler.Remove(yeniUrun);` yazdım
+- `UrunSil` tersi bir durum: `Remove` ürüne "silinecek" işareti koyuyor, `SaveChanges` başarısız olunca işaret kalıyor ve sonraki kayıtta ürün silinir (kullanıcıya "silinemedi" demiştik). Yapay zekâ nesnenin durumunu "değişmemiş" yapmamı söyledi ve boşluk doldurma ipucu verdi (`_db.Entry(bulunanUrun).State = EntityState.______;`). Satırı ilk seferde yanlış metoda (`UrunEkle`'nin `catch`'ine) ve `Detached` ile yazdım, orada `bulunanUrun` olmadığı için kırmızı yandı. Yapay zekâ yerinin `UrunSil` olduğunu ve `Detached`'ın ürünü takipten tamamen çıkaracağını (sonra stok güncellenirse kaydedilmezdi), `Unchanged` olması gerektiğini söyledi. `UrunSil`'e taşıyıp `Unchanged` yaptım. Dosyanın başına `using` eklemeden tam adıyla (`Microsoft.EntityFrameworkCore.EntityState.Unchanged`) yazdım. `StokGuncelle` bu sorundan etkilenmiyor, çünkü `catch` içinde stoğu eski değerine geri koyuyoruz
+- Test: Üç menüyü tek seferde denedim. Servis durmuşken menü 8 (`Sinema`), menü 4 (`Cam` ürünü) ve menü 5 (`Ananas`'ı silme) hata mesajı verdi, program çökmedi. Servisi başlatıp `Kontrol12` kategorisini ekledim, programı kapatıp açtım: `Sinema` ve `Cam` yoktu, `Ananas` yerindeydi, sadece `Kontrol12` eklenmişti. Menü 3'ü de denedim (Çilek'in stoğunu 3000 yapmaya çalıştım): hata mesajı çıktı, listede stok 1000 kaldı, programı kapatıp açınca da 1000'di. Versiyon 19'dan kalan "menü 3'ün hata yolu denenmedi" sınırlaması böylece kalktı. Commit: "Veritabani hatasinda basarisiz kayit EF takibinden cikarildi"
+- Test verilerini temizlemek: SSMS'te önce `SELECT * FROM Kategoriler;` ile gördüm (`Test`, `deneme`, `Kontrol`, `Kontrol12`, Id 5-8). Bu kategorilere bağlı ürün olmadığını `SELECT * FROM Urunler WHERE KategoriId IN (5, 6, 7, 8);` ile kontrol ettim (sonuç boştu), sonra `DELETE FROM Kategoriler WHERE Id IN (5, 6, 7, 8);` çalıştırdım. `Ananas` ürününü menü 5 ile sildim, kapatıp açınca yoktu. Veritabanında dört gerçek kategori ve sekiz gerçek ürün kaldı
+- Boş ad kontrolü: Yapay zekâ menü 8'de ad sorusuna sadece Enter basmamı önerdi (kodda boş kontrolü görmemişti). Boş isimli bir kategori eklendi ve veritabanına yazıldı. `string.IsNullOrWhiteSpace(...)` kalıbını yapay zekâ gösterdi, `KategoriEkle`'nin başına boşluk doldurma ipucuyla yazdım (parametre adı ve `return;` bana ait). Denerken isim sorusuna yanlışlıkla `8` yazdım, `8` adında bir kategori eklendi (geçerli bir isimdi). Boş ad testi "Kategori adı boş olamaz" dedi. Boş kategoriyi ve `8` kategorisini SSMS'ten sildim: ilk denememde `SELECT` ile `DELETE`'i karıştırdım, sonra `IN` yazmayı unuttum (SQL hata verdi, hiçbir şey silinmedi), üçüncüde `DELETE FROM Kategoriler WHERE Id IN (9, 10);` çalıştı
+- Ürün adında da aynı eksik vardı: menü 4'te ürün adını boş bırakınca adı boş bir ürün eklendi (listede ` - 1 - 1 - Süt Ürünleri` olarak göründü). Aynı kontrolü `UrunEkle`'nin başına yazdım. İlk yazışta yarım bıraktım (parantezin içi boştu, `if`'in süslü parantezleri yoktu), yapay zekâ eksikleri söyledi, tamamladım. Mesajı `Urun Adı Boş Olamaz` yazmıştım, `Ürün` olmasını yapay zekâ söyledi. İlk testte boş ürün hâlâ listede olduğu için `Program.cs`'teki eski aynı isim kontrolü araya girdi ve yeni kontrol denenmemiş oldu. Boş ürünü menü 5'te boş ad yazarak sildim, sonra testi tekrarladım: "Ürün Adı Boş Olamaz" çıktı, ürün eklenmedi
+- Commit: "Kategori ve urun adi bos birakilamaz kontrolu eklendi"
+- Bu sürümde `try-catch`'in tek başına yetmediğini, hata sonrası EF Core'un takip listesinin de temizlenmesi gerektiğini gördüm. Zorlandığım yerler: constructor'a parametre ve atama eklemek, `catch`'te hangi nesneye ulaşabildiğim (kapsam), `Remove` ile "silinecek" işaretinin geri alınması, SSMS'te `DELETE` komutunun yazılışı
+ 
 ## Özet: kim ne yaptı?
-
-- **Yapay zekâ gösterdi:** `{ get; set; }`, `List`, `.Add` ve `foreach`, `Where` ve `=>` yapısı, `OrderBy` yapısı, `OrderByDescending`, `FirstOrDefault` ve `null` kavramı, `GroupBy` adı ve iç içe `foreach`, `Console.ReadLine()`, `while` fikri (ipucuyla) ve `else if` tuzağı, `int.Parse` ve `int.TryParse(..., out int ...)` kalıbı, EF Core paketleri, `DbSet<Urun>`, `OnConfiguring` ve bağlantı adresi, `Add-Migration` ve `Update-Database` komutları, `-Verbose` ile hatayı görmek, primary key (Id) fikri, `db.SaveChanges()` ve `ToList()`, ürün ekle menüsü önerisi, `TryParse` üç kutu tablosu, `&&`, kartın özelliğine değer atama örneği, listenin veritabanından ayrı olması (depo ve tepsi) ve `urunler.Add` ipucu, `Remove` adı ve silmede iki yerden çıkarma, `try-catch` kalıbı ve hangi satırın veritabanına gittiği, `try`'ın dışında kutu açma (kapsam), açılış için iskelet, `localhostt` ile deneme, "önce depo, sonra tepsi" kuralı, menü 3'teki eksik ve çözüm fikri (eski stoğu geri koymak), metot kavramı (tarif kartı) ve metotların dosyanın altına yazılması, `public`'in burada kullanılmayacağı, menü 4'te neyin menüde neyin metotta kalacağı (garson ve mutfak), metot içi kodunun son hâli (menü 4), `if / else`'in menüde kalması gerektiği, metotları ayrı bir sınıfa taşıma fikri ve mutfak (`UrunServisi`) benzetmesi, sınıfın içinde alan (field) ve `private`, constructor kavramı ve satırın şekli, `_db = db;` satırı ve parametre ile alan farkı, nesneyi `Program.cs`'te oluşturan satırın yeri ve boşluk doldurma ipucu, sınıfın içinde metotların `public` olması, her metotta `urunler` → `_urunler` ve `db` → `_db` değişikliği, `Count` (parantezsiz ve parantezli fark, şartlı `Count`), `Any` ve `Select` kalıpları, `>` ile `>=` farkının sınırdaki değeri etkilemesi, aynı isim kontrolü fikri (`Any`) ve ürün özeti menüsü fikri, aynı isim kontrolü için boşluk doldurma ipucu, `UrunOzeti`'nin parantezinin boş olması (parametre ile sınıfın kendi rafı), ekrandaki yazının şartla uyuşması, başlığın ayrı satır olması (fiş benzetmesi), `Select` yerine tam ürünü gezmenin yetmesi, yeni menü maddesi eklenince çıkışın kayması, `ToLower()`, `Trim()` ve `Contains()` komutları ve zincirleme kullanımı, `Contains`'in büyük yazının üzerinde çalışması (aranan parça parantezde), arama için `Contains` ve aynı mı kontrolü için `==` kuralı (`Süt Tozu` örneği), Kategori tablosu fikri ve `KategoriId` (raf numarası) mantığı, `Kategori`'nin ayrı sınıf olması, numaranın çok olan tarafta (`Urun`'da) durması, `Kategori Kategori` özelliği ve yabancı anahtar, `Include` ve neden gerektiği, kategori listesini okuma ve `foreach` ile göstermek için boşluk doldurma kalıpları, kategori seçiminin numara ile yapılması seçeneği, migration komutlarını tek tek yazmak, cevapları sorunun hemen altında kontrol etmek fikri, menü döngüsünde `continue;` ile `return;` farkı, `!` (değil) ve `||` kullanımı, `kategoriler.Count == 0` ile boş liste kontrolü, `Dictionary` kavramı (etiket ve değer) ve türlerin seçimi, `ContainsKey`, sözlükte sayma kalıbı (yoksa 1, varsa `++`), `.Value` için ipucu, miras fikri (ortak özellikleri temel sınıfa koymak), ortak özelliklerin `Id` ve `Ad` olduğu, `BaseEntity` adı ve anlamı, `: BaseEntity` kalıbı (`StokDbContext : DbContext`'e bakarak), yeni dosyayı projeye eklemenin yeri, `Kategori`'deki tekrarlanan satırların silinmesi, menüden kategori ekleme fikri, `try`'a sadece veritabanı satırlarını almak, "eklendi" mesajının `try`'ın içinde olması, tepsiye ekleme satırının eksik olduğu
-- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek (ürün silmeyi ben istedim), `while` şartını ve menü yapısını kurmak, ürün arama, stok güncelleme, ürün ekleme ve ürün silme bloklarını yazmak, `StokDbContext` sınıfını ve `using` satırını yazmak, `Urun`'a `Id` eklemek, ürünleri veritabanına eklemek, `ToList()` ile okumak, stok güncellemeye `SaveChanges()` koymak (boşluk doldurma ipucuyla), `urunler.Add(yeniUrun)` satırını yazmak (boşluk doldurma ipucuyla), üç menüye (3, 4, 5) `try-catch` yazmak (menü 5 ipuçlarıyla, 3 ve 4 ilk denemede), açılışa `try-catch` yazmak (iskelet ve boşluk doldurma ipuçlarıyla), ekleme ve silmede sırayı düzeltmek, `eskiStok` satırlarını yazmak (ipucuyla), menü 3'ün `catch`'ine eski stoğu geri koyan satırı yazmak (boşluk doldurma ipucuyla), menü 1'in metodunu ve çağrısını yazmak (ipuçlarıyla), menü 2, 3 ve 5'in metotlarını parametreleriyle ve çağrılarıyla kendim yazmak, menü 4'te çağrıyı ve `if / else`'i menüye geri yazmak, `localhostt` testini yapıp geri almak, eksikleri fark etmek (çıkış mesajı, listede stok, ürünlerin yorum yüzünden tabloya girmediği), SSMS'te tabloyu kontrol etmek, testleri çalıştırmak ve her adımdan sonra commit atmak, `UrunServisi.cs` dosyasını eklemek, alanlara `_db` ve `_urunler` adlarını vermek, constructor'ı sınıfın içine taşımak ve ikinci satırı (`_urunler = urunler;`) yazmak, `UrunServisi urunServisi = new UrunServisi(db, urunler);` satırını (ipuçlarıyla, `urunServisi` adını kendim seçerek) yazmak, beş metodu sınıfa taşımak (`public`, `_db`, `_urunler`), menülerde çağrıları `urunServisi.` ile yazmak, eski metotları silmek, testleri çalıştırıp commit atmak, `Count`, `Any` ve `Select` satırlarını deneme alanında yazmak (ipuçlarıyla: `Count`'ta önce fiyata göre sonra stoğa göre, `Any`'de yanlış alanı düzeltmek, `Select`'te eksik parçayı bulmak), projeye yedirmek istemek, `UrunEkle`'ye aynı isim kontrolünü yazmak (`bool urunVarMi` satırı ipucuyla, `if` ve `return;` ve uyarı mesajı bana ait), `UrunOzeti`'ni yazmak (toplam sayı, az stoklu sayısı, `Where` ve `foreach` ile az stoklu ürünler), özette ad ve stoğu birlikte göstermek için `Select` yerine tam ürünü gezmeyi seçmek, özetteki yazıları (başlık, "100 ve altında", `Süt - 100` biçimi) yazmak ve sadeleştirmek, çıkışı 7'ye kaydırıp menü 6'yı bağlamak, olan ürün (Süt), yeni ürün (Elma), kapatıp açma, menü 6 ve çıkış testlerini yapmak, arama satırını `ToLower()`, `Trim()` ve `Contains()` ile yazmak (ipuçlarıyla), aynı isim kontrolü, stok güncelleme ve silme satırlarını `Trim().ToLower()` ile yazmak (stok güncelleme ve silmeyi yapay zekâ söylemeden önce), `Contains` yerine `==` kalması gerektiğini söylemek, testleri yapmak (kapatıp açmayla), `Kategori` sınıfını ve `Urun`'a `KategoriId` ve `Kategori` özelliklerini yazmak, `Kategoriler` `DbSet` satırını yazmak, kategorileri ekleyen blokları yazmak, altı ürünü kategorilere bağlayan satırları yazmak, `Include` satırındaki boşluğu doldurmak, listede kategori adını göstermek, ürün eklerken kategori listesini göstermek, kategori numarasını `TryParse` ile çevirmek, `UrunEkle`'ye parametre eklemek ve `KategoriId`'yi atamak, `kategoriVarMi` (`Any`) kontrolünü yazmak ve `if` ile `else` mesajına bağlamak, geçersiz kategori testlerini (`99`, `abc`, `132dasdas`) ve Portakal'ın kapatıp açma testini yapmak, ad, fiyat, stok ve kategori kontrollerini sorularının hemen altına yazmak (`continue;` ile), artık gereksiz kalan büyük `if / else`'i silmek, `UrunEkle` çağrısını geri yazmak (boşluk doldurma ipucuyla), geçerli kategori ve geçersiz girişlerin testlerini yapmak, yanlış yazılan `Portakal`'ı düzeltmek, `KategoriOzeti` metodunu yazmak (`ContainsKey` ve `++` ipuçlarıyla), menü 7'yi bağlayıp çıkışı 8'e kaydırmak, çıktıyı ürün listesiyle karşılaştırıp kontrol etmek, `BaseEntity` dosyasını eklemek ve `Id` ile `Ad` satırlarını yazmak (ikinci satırdaki eksik ve yanlış adı ipucuyla düzelterek), `Kategori` ve `Urun` başlıklarını `: BaseEntity` yapmak, `Kategori` ve `Urun`'daki tekrarlanan `Id` ve `Ad` satırlarını silmek, fazladan `StokDbContext` sınıfını silmek, miras testlerini yapmak (menü 1, 7, ekleme, silme, kapatıp açma), menü 8'in sorusunu, `kategoriVarMi` kontrolünü, `continue;` satırını, `new Kategori()` ve `Ad` atamasını, `Add`, `SaveChanges` ve tepsiye ekleme satırlarını, `try-catch`'i ve "eklendi" mesajını yazmak (ipuçlarıyla), çıkışı 9'a kaydırmak, kategori ekleme testlerini yapmak (kapatıp açmayla), `Select` denemesini yorum satırı yapmak
-- **Bana zor geldi:** `TryParse` ve `out` (ürün eklerken tekrar karıştırdım), lambda (`=>`), `GroupBy`, `DbContext` ve `OnConfiguring`, migration kavramı, veritabanı ile listenin ayrı olması (`urunler.Add` neden gerekli), `try`'ın içinde açılan kutunun dışarıdan görünmemesi (kapsam), menü 3'teki eski stoğu geri koyma konusu (önce yarıda bıraktım, sonra Versiyon 19'da bitirdim), kodu tek seferde baştan sona okumak (blok blok okuyunca oturdu), menü 4'ü metoda bölmek (neyin menüde neyin metotta kalacağı, parametre adları), constructor'ın içi (`_db = db;`, parametre ile alan farkı), constructor'ın nereye yazılacağı (sınıfın içinde, `}`'in önünde), nesneyi `Program.cs`'te oluşturan satır (`new`'ün yeri), `Count` satırını okumak (parça parça anlattırmam gerekti), `=`, `==` ve `=>` farkı, `Where` ile `Select` farkı (tam ürün mü, tek bilgi mi), `UrunOzeti`'nin parantezinin neden boş olduğu (iki yanlış denemeden sonra oturdu), yazıyı şartla uyuşturmak (`<=` ile "100'den küçük"), `Contains`'in hangi yazının üzerinde çalışacağı, uzun satırda parantez saymak, arama (`Contains`) ile aynı mı kontrolü (`==`) farkı, ürünün kendi `Id`'si ile `KategoriId`'yi karıştırmak, `Include`'ın neden gerektiği (benzetmeyle oturdu), tablolar arası ilişkinin genel resmi, komutları tek tek yazmak (yapışınca hata verdi), `!` işaretinin ne zaman kullanılacağı, `!` ile `Count`'u karıştırmak, menüde `continue;` ile `return;` farkı, `Dictionary`'nin ne işe yaradığı ve türlerin (`<string, int>`) seçimi, `Dictionary` ile sayma mantığı, `BaseEntity` adının anlamı, yeni dosyayı doğru yere (projeye) eklemek, `try-catch`'in hangi dosyaya ve hangi satırlara gireceği, tepsiye ekleme satırını unutmak
-
+ 
+- **Yapay zekâ gösterdi:** `{ get; set; }`, `List`, `.Add` ve `foreach`, `Where` ve `=>` yapısı, `OrderBy` yapısı, `OrderByDescending`, `FirstOrDefault` ve `null` kavramı, `GroupBy` adı ve iç içe `foreach`, `Console.ReadLine()`, `while` fikri (ipucuyla) ve `else if` tuzağı, `int.Parse` ve `int.TryParse(..., out int ...)` kalıbı, EF Core paketleri, `DbSet<Urun>`, `OnConfiguring` ve bağlantı adresi, `Add-Migration` ve `Update-Database` komutları, `-Verbose` ile hatayı görmek, primary key (Id) fikri, `db.SaveChanges()` ve `ToList()`, ürün ekle menüsü önerisi, `TryParse` üç kutu tablosu, `&&`, kartın özelliğine değer atama örneği, listenin veritabanından ayrı olması (depo ve tepsi) ve `urunler.Add` ipucu, `Remove` adı ve silmede iki yerden çıkarma, `try-catch` kalıbı ve hangi satırın veritabanına gittiği, `try`'ın dışında kutu açma (kapsam), açılış için iskelet, `localhostt` ile deneme, "önce depo, sonra tepsi" kuralı, menü 3'teki eksik ve çözüm fikri (eski stoğu geri koymak), metot kavramı (tarif kartı) ve metotların dosyanın altına yazılması, `public`'in burada kullanılmayacağı, menü 4'te neyin menüde neyin metotta kalacağı (garson ve mutfak), metot içi kodunun son hâli (menü 4), `if / else`'in menüde kalması gerektiği, metotları ayrı bir sınıfa taşıma fikri ve mutfak (`UrunServisi`) benzetmesi, sınıfın içinde alan (field) ve `private`, constructor kavramı ve satırın şekli, `_db = db;` satırı ve parametre ile alan farkı, nesneyi `Program.cs`'te oluşturan satırın yeri ve boşluk doldurma ipucu, sınıfın içinde metotların `public` olması, her metotta `urunler` → `_urunler` ve `db` → `_db` değişikliği, `Count` (parantezsiz ve parantezli fark, şartlı `Count`), `Any` ve `Select` kalıpları, `>` ile `>=` farkının sınırdaki değeri etkilemesi, aynı isim kontrolü fikri (`Any`) ve ürün özeti menüsü fikri, aynı isim kontrolü için boşluk doldurma ipucu, `UrunOzeti`'nin parantezinin boş olması (parametre ile sınıfın kendi rafı), ekrandaki yazının şartla uyuşması, başlığın ayrı satır olması (fiş benzetmesi), `Select` yerine tam ürünü gezmenin yetmesi, yeni menü maddesi eklenince çıkışın kayması, `ToLower()`, `Trim()` ve `Contains()` komutları ve zincirleme kullanımı, `Contains`'in büyük yazının üzerinde çalışması (aranan parça parantezde), arama için `Contains` ve aynı mı kontrolü için `==` kuralı (`Süt Tozu` örneği), Kategori tablosu fikri ve `KategoriId` (raf numarası) mantığı, `Kategori`'nin ayrı sınıf olması, numaranın çok olan tarafta (`Urun`'da) durması, `Kategori Kategori` özelliği ve yabancı anahtar, `Include` ve neden gerektiği, kategori listesini okuma ve `foreach` ile göstermek için boşluk doldurma kalıpları, kategori seçiminin numara ile yapılması seçeneği, migration komutlarını tek tek yazmak, cevapları sorunun hemen altında kontrol etmek fikri, menü döngüsünde `continue;` ile `return;` farkı, `!` (değil) ve `||` kullanımı, `kategoriler.Count == 0` ile boş liste kontrolü, `Dictionary` kavramı (etiket ve değer) ve türlerin seçimi, `ContainsKey`, sözlükte sayma kalıbı (yoksa 1, varsa `++`), `.Value` için ipucu, miras fikri (ortak özellikleri temel sınıfa koymak), ortak özelliklerin `Id` ve `Ad` olduğu, `BaseEntity` adı ve anlamı, `: BaseEntity` kalıbı (`StokDbContext : DbContext`'e bakarak), yeni dosyayı projeye eklemenin yeri, `Kategori`'deki tekrarlanan satırların silinmesi, menüden kategori ekleme fikri, `try`'a sadece veritabanı satırlarını almak, "eklendi" mesajının `try`'ın içinde olması, tepsiye ekleme satırının eksik olduğu, `KategoriEkle` metodu fikri ve adı, kategori rafının (alan, constructor parametresi, atama) eksik olduğu, `continue;` yerine `return;`, `using Microsoft.IdentityModel.Tokens;` satırının gereksizliği, gerçek kesinti testi (SQL Server servisini durdurmak) ve başarısız `SaveChanges` sonrası nesnenin EF Core takibinde kaldığı, `catch` içinde `Remove` ve `EntityState.Unchanged` ile temizleme, `UrunEkle`'de `Remove`'un ada göre aranamayacağı, `string.IsNullOrWhiteSpace` kalıbı, boş ad testi fikri, SSMS'te `SELECT` ile kontrol edip `DELETE` ile silme
+- **Kendim yaptım:** `Urun` sınıfını ve dört özelliğini yazmak, bütün kod satırlarını yazmak, LINQ şartlarını ve null kontrolünü yazmak, menü seçeneklerini seçmek (ürün silmeyi ben istedim), `while` şartını ve menü yapısını kurmak, ürün arama, stok güncelleme, ürün ekleme ve ürün silme bloklarını yazmak, `StokDbContext` sınıfını ve `using` satırını yazmak, `Urun`'a `Id` eklemek, ürünleri veritabanına eklemek, `ToList()` ile okumak, stok güncellemeye `SaveChanges()` koymak (boşluk doldurma ipucuyla), `urunler.Add(yeniUrun)` satırını yazmak (boşluk doldurma ipucuyla), üç menüye (3, 4, 5) `try-catch` yazmak (menü 5 ipuçlarıyla, 3 ve 4 ilk denemede), açılışa `try-catch` yazmak (iskelet ve boşluk doldurma ipuçlarıyla), ekleme ve silmede sırayı düzeltmek, `eskiStok` satırlarını yazmak (ipucuyla), menü 3'ün `catch`'ine eski stoğu geri koyan satırı yazmak (boşluk doldurma ipucuyla), menü 1'in metodunu ve çağrısını yazmak (ipuçlarıyla), menü 2, 3 ve 5'in metotlarını parametreleriyle ve çağrılarıyla kendim yazmak, menü 4'te çağrıyı ve `if / else`'i menüye geri yazmak, `localhostt` testini yapıp geri almak, eksikleri fark etmek (çıkış mesajı, listede stok, ürünlerin yorum yüzünden tabloya girmediği), SSMS'te tabloyu kontrol etmek, testleri çalıştırmak ve her adımdan sonra commit atmak, `UrunServisi.cs` dosyasını eklemek, alanlara `_db` ve `_urunler` adlarını vermek, constructor'ı sınıfın içine taşımak ve ikinci satırı (`_urunler = urunler;`) yazmak, `UrunServisi urunServisi = new UrunServisi(db, urunler);` satırını (ipuçlarıyla, `urunServisi` adını kendim seçerek) yazmak, beş metodu sınıfa taşımak (`public`, `_db`, `_urunler`), menülerde çağrıları `urunServisi.` ile yazmak, eski metotları silmek, testleri çalıştırıp commit atmak, `Count`, `Any` ve `Select` satırlarını deneme alanında yazmak (ipuçlarıyla: `Count`'ta önce fiyata göre sonra stoğa göre, `Any`'de yanlış alanı düzeltmek, `Select`'te eksik parçayı bulmak), projeye yedirmek istemek, `UrunEkle`'ye aynı isim kontrolünü yazmak (`bool urunVarMi` satırı ipucuyla, `if` ve `return;` ve uyarı mesajı bana ait), `UrunOzeti`'ni yazmak (toplam sayı, az stoklu sayısı, `Where` ve `foreach` ile az stoklu ürünler), özette ad ve stoğu birlikte göstermek için `Select` yerine tam ürünü gezmeyi seçmek, özetteki yazıları (başlık, "100 ve altında", `Süt - 100` biçimi) yazmak ve sadeleştirmek, çıkışı 7'ye kaydırıp menü 6'yı bağlamak, olan ürün (Süt), yeni ürün (Elma), kapatıp açma, menü 6 ve çıkış testlerini yapmak, arama satırını `ToLower()`, `Trim()` ve `Contains()` ile yazmak (ipuçlarıyla), aynı isim kontrolü, stok güncelleme ve silme satırlarını `Trim().ToLower()` ile yazmak (stok güncelleme ve silmeyi yapay zekâ söylemeden önce), `Contains` yerine `==` kalması gerektiğini söylemek, testleri yapmak (kapatıp açmayla), `Kategori` sınıfını ve `Urun`'a `KategoriId` ve `Kategori` özelliklerini yazmak, `Kategoriler` `DbSet` satırını yazmak, kategorileri ekleyen blokları yazmak, altı ürünü kategorilere bağlayan satırları yazmak, `Include` satırındaki boşluğu doldurmak, listede kategori adını göstermek, ürün eklerken kategori listesini göstermek, kategori numarasını `TryParse` ile çevirmek, `UrunEkle`'ye parametre eklemek ve `KategoriId`'yi atamak, `kategoriVarMi` (`Any`) kontrolünü yazmak ve `if` ile `else` mesajına bağlamak, geçersiz kategori testlerini (`99`, `abc`, `132dasdas`) ve Portakal'ın kapatıp açma testini yapmak, ad, fiyat, stok ve kategori kontrollerini sorularının hemen altına yazmak (`continue;` ile), artık gereksiz kalan büyük `if / else`'i silmek, `UrunEkle` çağrısını geri yazmak (boşluk doldurma ipucuyla), geçerli kategori ve geçersiz girişlerin testlerini yapmak, yanlış yazılan `Portakal`'ı düzeltmek, `KategoriOzeti` metodunu yazmak (`ContainsKey` ve `++` ipuçlarıyla), menü 7'yi bağlayıp çıkışı 8'e kaydırmak, çıktıyı ürün listesiyle karşılaştırıp kontrol etmek, `BaseEntity` dosyasını eklemek ve `Id` ile `Ad` satırlarını yazmak (ikinci satırdaki eksik ve yanlış adı ipucuyla düzelterek), `Kategori` ve `Urun` başlıklarını `: BaseEntity` yapmak, `Kategori` ve `Urun`'daki tekrarlanan `Id` ve `Ad` satırlarını silmek, fazladan `StokDbContext` sınıfını silmek, miras testlerini yapmak (menü 1, 7, ekleme, silme, kapatıp açma), menü 8'in sorusunu, `kategoriVarMi` kontrolünü, `continue;` satırını, `new Kategori()` ve `Ad` atamasını, `Add`, `SaveChanges` ve tepsiye ekleme satırlarını, `try-catch`'i ve "eklendi" mesajını yazmak (ipuçlarıyla), çıkışı 9'a kaydırmak, kategori ekleme testlerini yapmak (kapatıp açmayla), `Select` denemesini yorum satırı yapmak, `KategoriEkle`'nin başlığını ve parametresini yazmak, `_kategoriler` alanını, constructor parametresini ve atamayı yazmak (ipuçlarıyla), `Program.cs`'te `new UrunServisi` satırına `kategoriler` eklemek, menü 8'in kodunu metoda taşımak ve isimleri uyarlamak, menü 8'i sadeleştirmek, `Program.cs` temizliğinde eski LINQ denemelerinin silinecek olduğunu söylemek, eski satırları silmek, servisi durdurarak kesinti testlerini yapmak, `KategoriEkle`, `UrunEkle` ve `UrunSil`'in `catch`'lerine temizleme satırlarını yazmak (ipuçlarıyla), `new Urun()` satırını `try`'ın üstüne taşımak, SSMS'te test verilerini silmek, `KategoriEkle` ve `UrunEkle`'ye boş ad kontrolünü yazmak
+- **Bana zor geldi:** `TryParse` ve `out` (ürün eklerken tekrar karıştırdım), lambda (`=>`), `GroupBy`, `DbContext` ve `OnConfiguring`, migration kavramı, veritabanı ile listenin ayrı olması (`urunler.Add` neden gerekli), `try`'ın içinde açılan kutunun dışarıdan görünmemesi (kapsam), menü 3'teki eski stoğu geri koyma konusu (önce yarıda bıraktım, sonra Versiyon 19'da bitirdim), kodu tek seferde baştan sona okumak (blok blok okuyunca oturdu), menü 4'ü metoda bölmek (neyin menüde neyin metotta kalacağı, parametre adları), constructor'ın içi (`_db = db;`, parametre ile alan farkı), constructor'ın nereye yazılacağı (sınıfın içinde, `}`'in önünde), nesneyi `Program.cs`'te oluşturan satır (`new`'ün yeri), `Count` satırını okumak (parça parça anlattırmam gerekti), `=`, `==` ve `=>` farkı, `Where` ile `Select` farkı (tam ürün mü, tek bilgi mi), `UrunOzeti`'nin parantezinin neden boş olduğu (iki yanlış denemeden sonra oturdu), yazıyı şartla uyuşturmak (`<=` ile "100'den küçük"), `Contains`'in hangi yazının üzerinde çalışacağı, uzun satırda parantez saymak, arama (`Contains`) ile aynı mı kontrolü (`==`) farkı, ürünün kendi `Id`'si ile `KategoriId`'yi karıştırmak, `Include`'ın neden gerektiği (benzetmeyle oturdu), tablolar arası ilişkinin genel resmi, komutları tek tek yazmak (yapışınca hata verdi), `!` işaretinin ne zaman kullanılacağı, `!` ile `Count`'u karıştırmak, menüde `continue;` ile `return;` farkı, `Dictionary`'nin ne işe yaradığı ve türlerin (`<string, int>`) seçimi, `Dictionary` ile sayma mantığı, `BaseEntity` adının anlamı, yeni dosyayı doğru yere (projeye) eklemek, `try-catch`'in hangi dosyaya ve hangi satırlara gireceği, tepsiye ekleme satırını unutmak, constructor'a parametre ve atama eklemek (tekrar), alanları dosyanın üstüne koymak, hata anında `catch`'in hangi nesneyi görebildiği (kapsam), başarısız kayıttan sonra nesnenin EF Core takibinde kalması, `Remove` ve `Unchanged` ile işareti geri almak, SSMS'te `DELETE` komutunu doğru yazmak
+ 
 ## Bilinen sınırlamalar
-
-- Menü 3'teki geri koyma satırının (`catch` içinde `bulunanUrun.StokAdedi = eskiStok;`) hata yolu gerçek bir veritabanı kesintisiyle denenmedi, sadece normal yol test edildi
+ 
 - `try-catch` sadece menü 3, 4, 5, 8 ve açılışta var. Mesajlar genel ("veritabanı hatası oluştu"), hatanın asıl nedenini göstermiyor
-- Aynı isimde ürün eklenmesi `Any` ile engelleniyor (Versiyon 21), kontrol Versiyon 22'den beri büyük / küçük harfe ve baştaki / sondaki boşluğa duyarsız. Ürün adı, marka ve kategori adı boş bırakılabiliyor
+- Aynı isimde ürün eklenmesi `Any` ile engelleniyor (Versiyon 21), kontrol Versiyon 22'den beri büyük / küçük harfe ve baştaki / sondaki boşluğa duyarsız. Ürün adı ve kategori adı boş bırakılamıyor (Versiyon 28), marka boş bırakılabiliyor. Boş ad kontrolü `UrunEkle` ve `KategoriEkle`'nin içinde yapılıyor, bu yüzden program önce bütün soruları soruyor, boş adı en sonda yakalıyor
 - Aynı isim kontrolü hem menüde (`Program.cs`) hem `UrunEkle`'nin içinde var, iki yerde aynı iş yapılıyor
 - Silme ada göre çalışıyor, aynı adda birden fazla ürün varsa sadece ilk bulunan silinir. Silmeden önce onay sorulmuyor
 - Kısmi aramada (`Contains`) `FirstOrDefault` sadece ilk eşleşen ürünü gösteriyor, eşleşenlerin hepsi listelenmiyor
@@ -333,11 +354,10 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - `OrderBy`, `Sum`, `GroupBy` ve `Select` örnekleri menüye bağlı değil, `Program.cs`'te yorum satırı olarak duruyor. `Where`, `Count`, `Any`, `FirstOrDefault` ve `Dictionary` projede kullanılıyor
 - Ürün özeti (menü 6) kategori bilgisini kullanmıyor ve "100 ve altı" sınırı kodun içine sabit yazılı, menüden değiştirilemiyor. Kategori özeti (menü 7) sadece ürünü olan kategorileri gösteriyor, ürünü olmayan kategori listede çıkmıyor
 - İlk dört ürünü ve üç kategoriyi ekleyen satırlar kodda tutulmuyor (yorum satırı ya da silindi), proje yeni kurulursa tablolar boş gelir (kategoriler ve ürünler menüden eklenebilir). Kategoriler menüden eklenebiliyor ama silinemiyor ve değiştirilemiyor
-- Kategori ekleme (menü 8) `UrunServisi`'ne taşınmadı, kodu `Program.cs`'in içinde duruyor
-- Metotlar artık `UrunServisi` sınıfında (`UrunServisi.cs`), menü ve sorular `Program.cs`'te. `db` ve `urunler` `Program.cs`'te oluşturulup sınıfa veriliyor. Sınıfın metotları hem ekrana yazıyor (`Console.WriteLine`) hem de veritabanıyla konuşuyor, ekranla veritabanı işini ayırmadım
-
+- Metotlar artık `UrunServisi` sınıfında (`UrunServisi.cs`), menü ve sorular `Program.cs`'te. `db`, `urunler` ve `kategoriler` `Program.cs`'te oluşturulup sınıfa veriliyor. Sınıfın metotları hem ekrana yazıyor (`Console.WriteLine`) hem de veritabanıyla konuşuyor, ekranla veritabanı işini ayırmadım
+ 
 ## Sonraki adımlar
-
+ 
 - [x] Proje ve `Urun` sınıfı
 - [x] `List<Urun>` ve ürün eklemek
 - [x] LINQ: `Where`, `OrderBy` / `OrderByDescending`
@@ -366,4 +386,7 @@ StokTakip'i yaparken nasıl ilerlediğimi, nerede takıldığımı ve yapay zek�
 - [x] Ürün eklerken kategori ve aynı isim kontrolünü sorulardan hemen sonra yapmak
 - [x] Miras (inheritance): `Urun` ve `Kategori` için ortak `Id` ve `Ad` taşıyan temel sınıf (`BaseEntity`)
 - [x] Kategorileri menüden eklemek
+- [x] Kategori eklemeyi `UrunServisi`'ne taşımak ve `Program.cs`'teki kullanılmayan satırları temizlemek
+- [x] Veritabanı kesintisinde başarısız kaydı EF Core takibinden çıkarmak (`KategoriEkle`, `UrunEkle`, `UrunSil`) ve menü 3'ün hata yolunu gerçek kesintiyle denemek
+- [x] Boş kategori adı ve boş ürün adı kontrolü
 - [ ] Kategorileri menüden silmek ve değiştirmek
