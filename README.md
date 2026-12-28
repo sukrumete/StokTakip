@@ -1,5 +1,75 @@
 # Stok Takip 📦
  
+Bu depoda projenin iki sürümü var:
+
+- **Web sürümü** (`StokTakipWeb` klasörü, ASP.NET Core MVC): hemen aşağıda anlatılıyor
+- **Konsol sürümü** (`StokTakip` klasörü): ilk yazdığım sürüm, [Konsol sürümü](#konsol-sürümü) başlığından itibaren anlatılıyor
+
+İkisi aynı veritabanını (`StokTakipDb`) kullanıyor. **Yapay zekânın katkısı iki sürümde çok farklı:** konsol sürümünde kod satırlarını ben yazdım, web sürümünde kodun büyük kısmını yapay zekâ verdi.
+
+# Web sürümü (StokTakipWeb)
+
+## Ne yapıyor?
+
+- Ürünleri ada göre sıralı bir tabloda listeler (ad, marka, fiyat, stok)
+- Formdan yeni ürün ekler, kategori açılır listeden seçilir
+- Her satırdan stok adedi güncellenir
+- Ürün silinir, silmeden önce "Emin misin?" diye sorulur
+- İşlemden sonra köşede kısa bir mesaj gösterir
+- Boş ad veya marka, sıfır ya da negatif fiyat ve negatif stokla ürün eklenmez
+- Fiyat kutusu nokta kabul etmez, virgül ister (`12,50`). Test ederken `12.50` yazınca fiyatın `1250` olarak kaydedildiğini gördüm, kutuya kalıp (`pattern`) eklendi
+
+## Kullanılanlar
+
+- ASP.NET Core MVC (.NET 10), Razor
+- Entity Framework Core (SQL Server)
+- Dependency Injection: `StokDbContext` ve `UrunServisi` constructor ile isteniyor
+- HTML, Bootstrap
+
+## Dosyalar
+
+- `Controllers/HomeController.cs`: isteği alır, girdiyi kontrol eder, mesajı hazırlar
+- `Services/UrunServisi.cs`: listeleme, ekleme, stok güncelleme ve silme
+- `Models`: `Urun`, `Kategori`, `BaseEntity`, `StokDbContext` (konsol projesinden kopyalandı)
+- `Views/Home/Index.cshtml`: tablo ve formlar
+- `Program.cs`: servislerin tanıtıldığı yer (`AddDbContext`, `AddScoped`)
+
+## Nasıl çalıştırılır?
+
+1. Veritabanı migration dosyaları konsol projesinde. Önce aşağıdaki konsol adımlarıyla `Update-Database` çalıştırın.
+2. En az bir kategori gerekli. Web'den kategori eklenemiyor, konsol menüsündeki `8 - Kategori Ekle` ile ekleyin.
+3. `StokTakipWeb/StokTakipWeb.csproj` dosyasını Visual Studio'da açın ve çalıştırın (Ctrl+F5).
+
+## Yapay zekâ yardımı (web sürümü)
+
+**Yapay zekânın (Claude) yaptığı:**
+
+- Web sürümündeki kodun büyük kısmını (controller, sayfa, formlar, Bootstrap görünümü, girdi kontrolleri, `confirm`, DI satırları, `UrunServisi` iskeleti) hazır olarak verdi, ne işe yaradığını açıkladı. Ben çoğunu kopyalayıp yapıştırdım
+- Servis sınıfı fikrini önerdi, hata mesajlarının nedenini açıkladı
+- Bu README bölümünün taslağını yazdı
+
+**Benim yaptığım:**
+
+- Kodu projeye yerleştirdim, çalıştırıp test ettim. Ekleme, güncelleme ve silmeyi programı kapatıp açarak kontrol ettim
+- Silme butonunu ben istedim. Eksik marka sütununu ve silince mesaj çıkmadığını ben fark ettim
+- Boşluk doldurma ve ipuçlarıyla bazı parçaları yazdım: ada göre sıralama satırı, constructor ataması, `UrunServisi`'ndeki `Sil`, `StokGuncelle` ve `Ekle` metotlarının içleri ve controller'daki `servis.` çağrıları
+
+Kodun tamamını kendi başıma yazabilecek durumda değilim, bazı kalıplar bende henüz oturmadı.
+
+## Bilinen sınırlamalar (web sürümü)
+
+- Aynı isimde ürün eklenebiliyor (konsol sürümündeki kontrol web'de yok)
+- Stok güncellemede negatif sayı sadece tarayıcıda engelleniyor, sunucuda kontrol yok
+- Fiyattaki nokta kontrolü de sadece tarayıcıda
+- Veritabanı hataları için `try-catch` yok
+- Formlarda CSRF koruması (anti-forgery token) yok, giriş sistemi de yok
+- Arama yok, ürünün adı ve fiyatı değiştirilemiyor, kategori eklenemiyor, tabloda kategori görünmüyor
+- `Urun`, `Kategori` ve `StokDbContext` iki projede ayrı kopya, biri değişirse diğeri de değiştirilmeli
+
+---
+
+# Konsol sürümü
+
 C# ile yazılmış basit bir konsol stok takip uygulaması. C# öğrenme sürecimdeki beşinci projem. Ürünleri bir SQL Server veritabanında tutuyor (Entity Framework Core ile), listeliyor, ada göre arıyor (büyük / küçük harf ve boşluk fark etmiyor, ürün adının bir parçası yazılsa da buluyor), stok adedini güncelliyor, yeni ürün ekliyor, ürün siliyor, bir ürün özeti ve bir kategori özeti gösteriyor, menüden yeni kategori ekleyebiliyor. Her ürün bir kategoriye bağlı (`Kategoriler` tablosu) ve liste kategori adını da gösteriyor. Yapılan her değişiklik veritabanına kaydedildiği için program kapanıp açılınca da duruyor. Veritabanına ulaşılamazsa program çökmek yerine hata mesajı veriyor (`try-catch`). Menü seçenekleri ayrı metotlara bölünmüş durumda ve bu metotlar ayrı bir sınıfta (`UrunServisi`) duruyor. Proje iki aşamada ilerledi: Aşama 1'de veritabanı olmadan listeyle çalıştım, Aşama 2'de aynı projeyi EF Core ve SQL Server ile kalıcı hâle getirdim. Sonradan LINQ'nun `Count`, `Any` ve `Select` konularını öğrenip aynı isimde ürün eklenmesini engelleyen bir kontrol ve bir "Ürün özeti" menüsü ekledim. Daha sonra `string` işlemlerini (`ToLower`, `Trim`, `Contains`) ve iki tablo arasındaki ilişkiyi (Kategori, `Include`) öğrenip projeye ekledim. Sonra ürün eklerken kontrolleri her sorunun hemen altına aldım ve `Dictionary` ile bir "Kategori özeti" menüsü ekledim. En son `Urun` ve `Kategori` için ortak bir temel sınıf yazarak mirası (`BaseEntity`) öğrendim ve menüden kategori eklemeyi (Kategori ekle) yaptım. Sonra kategori eklemeyi `UrunServisi`'ne taşıdım, `Program.cs`'teki kullanılmayan satırları temizledim, veritabanı kesintisini SQL Server servisini durdurarak gerçekten deneyip başarısız bir kaydın sonradan kendiliğinden kaydedilmesi hatasını düzelttim ve boş kategori ile ürün adı kontrolü ekledim.
  
 ## Ne yapıyor?
