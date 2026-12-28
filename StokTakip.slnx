@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="StokTakip/StokTakip.csproj" />
+  <Project Path="StokTakipWeb/StokTakipWeb.csproj" />
 </Solution>
