@@ -1,0 +1,50 @@
+﻿@model List<StokTakip.Urun>
+
+<h1>Stok Takip</h1>
+@if (TempData["Mesaj"] != null)
+{
+    <div class="alert alert-success position-fixed bottom-0 end-0 m-3">@TempData["Mesaj"]</div>
+}
+
+<table class="table table-striped">
+    <tr> <th>Ad</th> <th>Marka</th> <th>Fiyat</th> <th>Stok</th> <th></th> </tr>
+    @foreach (var urun in Model)
+    {
+        <tr>
+            <td>@urun.Ad</td>
+            <td>@urun.Marka</td>
+            <td>@urun.Fiyat TL</td>
+            <td>@urun.StokAdedi</td>
+            <td>
+                <div class="d-flex gap-2"> 
+                    <form method="post" action="/Home/StokGuncelle" class="d-flex gap-2 mb-1">
+
+                        <input type="hidden" name="id" value="@urun.Id">
+                        <input type="number" name="yeniStok" min="0" required class="form-control form-control-sm" style="width: 90px">
+                        <input type="submit" value="Güncelle" class="btn btn-warning btn-sm">
+                    </form>
+                    <form method="post" action="/Home/Sil" onsubmit="return confirm('Emin misin?')">
+                        <input type="hidden" name="id" value="@urun.Id">
+                        <input type="submit" value="Sil" class="btn btn-danger btn-sm">
+                    </form>
+                </div>
+                </td>
+            </tr>
+        }
+    </table>
+
+    <h3>Yeni Ürün</h3>
+
+    <form method="post">
+        <input type="text" name="Ad" class="form-control mb-2" placeholder="Ürün adı">
+        <input type="text" name="Marka" class="form-control mb-2" placeholder="Marka">
+        <input type="text" name="Fiyat" class="form-control mb-2" placeholder="Fiyat (örn. 40,50)" required pattern="[0-9]+(,[0-9]{1,2})?" title="Virgül kullan: 12,50">
+        <input type="text" name="StokAdedi" class="form-control mb-2" placeholder="Stok adedi">
+        <select name="KategoriId" class="form-select mb-2">
+            @foreach (var kategori in (List<StokTakip.Kategori>)ViewData["Kategoriler"])
+            {
+                <option value="@kategori.Id">@kategori.Ad</option>
+            }
+        </select>
+        <input type="submit" value="Kaydet" class="btn btn-success">
+    </form>
